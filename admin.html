@@ -179,12 +179,53 @@ function ubahForm(){
 }
 
 async function simpanData(){
- const jenis=document.getElementById("jenis").value;
- const nama=document.getElementById("nama").value.trim();
- const versi=document.getElementById("versi").value.trim();
- const developer=document.getElementById("developer").value.trim();
- const deskripsi=document.getElementById("deskripsi").value.trim();
- const link=document.getElementById("link").value.trim();
+ 
+async function muatData(){
+  const area = document.getElementById("daftarData");
+  area.textContent = "Memuat data...";
+
+  try {
+    const jenis = document.getElementById("jenis").value;
+    const hasil = await db.collection(jenis).get();
+
+    area.innerHTML = "";
+
+    if (hasil.empty) {
+      area.textContent = "Belum ada data.";
+      return;
+    }
+
+    hasil.forEach(doc => {
+      const d = doc.data();
+
+      const nama = d.Nama || d.nama || "-";
+      const versi = d.Versi || d.versi || d.versi_gcam || "-";
+      const developer = d.Developer || d.developer || d.perangkat || "-";
+      const deskripsi = d.Deskripsi || d.deskripsi || "-";
+      const link = d.Link_apk || d.link_apk || d.link_xml || "-";
+
+      const item = document.createElement("div");
+      item.className = "item";
+
+      const info = document.createElement("p");
+      info.textContent =
+        nama + " | Versi: " + versi +
+        " | Developer/Perangkat: " + developer;
+
+      const desc = document.createElement("p");
+      desc.textContent = deskripsi;
+
+      const url = document.createElement("p");
+      url.textContent = "Link: " + link;
+
+      item.append(info, desc, url);
+      area.appendChild(item);
+    });
+
+  } catch(error) {
+    area.textContent = "Gagal memuat: " + error.message;
+  }
+}
 
  if(!nama || !link){
   alert("Nama dan link download wajib diisi.");
