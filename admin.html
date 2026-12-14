@@ -1,0 +1,327 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin - GCAM ID IGir TV</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f1f5f9;
+ color:#172033;
+}
+header{
+ background:#172554;
+ color:white;
+ padding:20px;
+ text-align:center;
+}
+.container{
+ max-width:850px;
+ margin:25px auto;
+ padding:15px;
+}
+.card{
+ background:white;
+ padding:20px;
+ border-radius:14px;
+ margin-bottom:18px;
+ box-shadow:0 3px 12px #00000010;
+}
+h2{margin-top:0;color:#1e3a8a}
+input,textarea,select{
+ width:100%;
+ padding:12px;
+ margin:7px 0 13px;
+ border:1px solid #cbd5e1;
+ border-radius:8px;
+ font-size:15px;
+}
+button{
+ border:0;
+ padding:12px 16px;
+ border-radius:8px;
+ background:#2563eb;
+ color:white;
+ font-weight:bold;
+ cursor:pointer;
+ margin:3px;
+}
+button.danger{background:#dc2626}
+button.gray{background:#475569}
+#dashboard{display:none}
+.item{
+ border:1px solid #e2e8f0;
+ padding:13px;
+ border-radius:9px;
+ margin:10px 0;
+}
+.item p{margin:6px 0;overflow-wrap:anywhere}
+.status{font-size:13px;color:#64748b}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2 style="color:white;margin:0">GCAM ID</h2>
+<p>Admin Panel - IGir TV</p>
+</header>
+
+<div class="container">
+
+<section id="login" class="card">
+<h2>Login Admin</h2>
+<input id="email" type="email" placeholder="Email Admin">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">Masuk</button>
+<p id="pesanLogin" class="status"></p>
+</section>
+
+<section id="dashboard">
+
+<div class="card">
+<h2>Dashboard Admin</h2>
+<p>Selamat datang di panel pengelolaan GCAM ID.</p>
+<button class="danger" onclick="logout()">Logout</button>
+</div>
+
+<div class="card">
+<h2>Tambah Data</h2>
+
+<label>Jenis Data</label>
+<select id="jenis" onchange="ubahForm()">
+<option value="gcam">Aplikasi GCam</option>
+<option value="config">Config XML</option>
+</select>
+
+<input id="nama" placeholder="Nama GCam / Config">
+<input id="versi" placeholder="Versi GCam">
+<input id="developer" placeholder="Developer / Perangkat">
+<textarea id="deskripsi" placeholder="Deskripsi"></textarea>
+<input id="link" placeholder="Link Download">
+
+<button onclick="simpanData()">Simpan Data</button>
+<button class="gray" onclick="batalEdit()">Batal Edit</button>
+<p id="pesan" class="status"></p>
+</div>
+
+<div class="card">
+<h2>Data Tersimpan</h2>
+<button onclick="muatData()">Muat Ulang</button>
+<div id="daftarData">Memuat data...</div>
+</div>
+
+</section>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+ apiKey: "AIzaSyB5CYRgzqY9ozduh4B25709CIhpcIp4Rgg",
+ authDomain: "gcam-id-igirtv.firebaseapp.com",
+ projectId: "gcam-id-igirtv",
+ storageBucket: "gcam-id-igirtv.firebasestorage.app",
+ messagingSenderId: "1051299375221",
+ appId: "1:1051299375221:web:23c746ee611724cf9fb03c",
+ measurementId: "G-MW1QRX6HPM"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+let sedangEdit = null;
+let koleksiEdit = null;
+
+auth.onAuthStateChanged(user=>{
+ if(user){
+  document.getElementById("login").style.display="none";
+  document.getElementById("dashboard").style.display="block";
+  muatData();
+ }else{
+  document.getElementById("login").style.display="block";
+  document.getElementById("dashboard").style.display="none";
+ }
+});
+
+function login(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+
+ document.getElementById("pesanLogin").textContent="Sedang masuk...";
+
+ auth.signInWithEmailAndPassword(email,password)
+ .catch(error=>{
+  document.getElementById("pesanLogin").textContent=
+  "Login gagal: "+error.message;
+ });
+}
+
+function logout(){
+ auth.signOut();
+}
+
+function ubahForm(){
+ const jenis=document.getElementById("jenis").value;
+ document.getElementById("developer").placeholder=
+ jenis==="gcam" ? "Nama Developer" : "Nama Perangkat";
+ document.getElementById("versi").placeholder=
+ jenis==="gcam" ? "Versi GCam" : "Versi GCam yang digunakan";
+}
+
+async function simpanData(){
+ const jenis=document.getElementById("jenis").value;
+ const nama=document.getElementById("nama").value.trim();
+ const versi=document.getElementById("versi").value.trim();
+ const developer=document.getElementById("developer").value.trim();
+ const deskripsi=document.getElementById("deskripsi").value.trim();
+ const link=document.getElementById("link").value.trim();
+
+ if(!nama || !link){
+  alert("Nama dan link download wajib diisi.");
+  return;
+ }
+
+ const data={
+  nama:nama,
+  deskripsi:deskripsi,
+  createdAt:firebase.firestore.FieldValue.serverTimestamp()
+ };
+
+ if(jenis==="gcam"){
+  data.versi=versi;
+  data.developer=developer;
+  data.link_apk=link;
+ }else{
+  data.perangkat=developer;
+  data.versi_gcam=versi;
+  data.link_xml=link;
+ }
+
+ try{
+  if(sedangEdit && koleksiEdit===jenis){
+   delete data.createdAt;
+   await db.collection(jenis).doc(sedangEdit).update(data);
+  }else{
+   await db.collection(jenis).add(data);
+  }
+
+  document.getElementById("pesan").textContent="Data berhasil disimpan.";
+  batalEdit();
+  muatData();
+
+ }catch(error){
+  document.getElementById("pesan").textContent=
+  "Gagal menyimpan: "+error.message;
+ }
+}
+
+async function muatData(){
+ const area=document.getElementById("daftarData");
+ area.innerHTML="Memuat data...";
+
+ try{
+  const jenis=document.getElementById("jenis").value;
+  const hasil=await db.collection(jenis).get();
+
+  area.innerHTML="";
+
+  if(hasil.empty){
+   area.innerHTML="<p>Belum ada data.</p>";
+   return;
+  }
+
+  hasil.forEach(doc=>{
+   const d=doc.data();
+   const link=jenis==="gcam" ? d.link_apk : d.link_xml;
+   const info=jenis==="gcam" ? d.developer : d.perangkat;
+
+   const item=document.createElement("div");
+   item.className="item";
+
+   const judul=document.createElement("strong");
+   judul.textContent=d.nama || "-";
+
+   const detail=document.createElement("p");
+   detail.textContent="Versi: "+(jenis==="gcam" ? d.versi : d.versi_gcam || "-");
+
+   const perangkat=document.createElement("p");
+   perangkat.textContent="Developer/Perangkat: "+(info || "-");
+
+   const deskripsi=document.createElement("p");
+   deskripsi.textContent=d.deskripsi || "";
+
+   const url=document.createElement("p");
+   url.textContent="Link: "+(link || "-");
+
+   const edit=document.createElement("button");
+   edit.textContent="Edit";
+   edit.onclick=()=>editData(doc.id,jenis,d);
+
+   const hapus=document.createElement("button");
+   hapus.textContent="Hapus";
+   hapus.className="danger";
+   hapus.onclick=()=>hapusData(doc.id,jenis);
+
+   item.append(judul,detail,perangkat,deskripsi,url,edit,hapus);
+   area.appendChild(item);
+  });
+
+ }catch(error){
+  area.textContent="Gagal memuat: "+error.message;
+ }
+}
+
+function editData(id,jenis,d){
+ sedangEdit=id;
+ koleksiEdit=jenis;
+
+ document.getElementById("jenis").value=jenis;
+ ubahForm();
+
+ document.getElementById("nama").value=d.nama || "";
+ document.getElementById("versi").value=
+ jenis==="gcam" ? d.versi || "" : d.versi_gcam || "";
+ document.getElementById("developer").value=
+ jenis==="gcam" ? d.developer || "" : d.perangkat || "";
+ document.getElementById("deskripsi").value=d.deskripsi || "";
+ document.getElementById("link").value=
+ jenis==="gcam" ? d.link_apk || "" : d.link_xml || "";
+
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+async function hapusData(id,jenis){
+ if(!confirm("Yakin ingin menghapus data ini?"))return;
+
+ try{
+  await db.collection(jenis).doc(id).delete();
+  muatData();
+ }catch(error){
+  alert("Gagal menghapus: "+error.message);
+ }
+}
+
+function batalEdit(){
+ sedangEdit=null;
+ koleksiEdit=null;
+
+ ["nama","versi","developer","deskripsi","link"].forEach(id=>{
+  document.getElementById(id).value="";
+ });
+
+ document.getElementById("pesan").textContent="";
+}
+</script>
+
+</body>
+</html>
