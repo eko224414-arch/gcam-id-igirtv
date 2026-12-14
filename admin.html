@@ -226,8 +226,11 @@ async function simpanData(){
 }
 
 async function muatData(){
- const area=document.getElementById("daftarData");
- area.innerHTML="Memuat data...";
+ const judul = d.Nama || d.nama || "-";
+const versi = d.Versi || d.versi || "-";
+const developer = d.Developer || d.developer || "-";
+const deskripsi = d.Deskripsi || d.deskripsi || "";
+const link = d.Link_apk || d.link_apk || "-";
 
  try{
   const jenis=document.getElementById("jenis").value;
