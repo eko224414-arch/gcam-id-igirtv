@@ -85,7 +85,7 @@ function showDashboard(){
   render(snap.docs.map(d=>({id:d.id,...d.data()})));
  },err=>{$("notice").textContent="Gagal membaca ulasan: "+err.message;});
 }
-function loadReviews(){db.collection("reviews").get().then(s=>render(s.docs.map(d=>({id:d.id,...d.data()}))).catch(e=>$("notice").textContent=e.message);}
+function loadReviews(){db.collection("reviews").get().then(s=>render(s.docs.map(d=>({id:d.id,...d.data()})))).catch(e=>$("notice").textContent=e.message);}
 function render(items){
  items.sort((a,b)=>((b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)));
  $("total").textContent=items.length;
