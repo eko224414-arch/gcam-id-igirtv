@@ -2,64 +2,80 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1769ff">
 <title>GCAM ID - Koleksi GCam & Config</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f3f6ff;color:#20243a;font-family:Arial,sans-serif}
-header{background:linear-gradient(120deg,#1769ff,#713bdb);color:#fff;padding:25px 16px 30px}
-.wrap{max-width:1000px;margin:auto;padding:0 14px}header h1{font-size:27px;margin:0 0 8px}header p{margin:0;opacity:.9}
-nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:17px}nav a{color:white;text-decoration:none;background:#ffffff20;padding:9px 12px;border-radius:9px;font-size:13px}
-main{max-width:1000px;margin:18px auto;padding:0 13px}
-.panel,.card{background:white;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 5px 22px #243b6b12}
-h2{font-size:19px;margin:0 0 12px}h3{font-size:17px;margin:0 0 8px}
-input,textarea,select,button{font:inherit}input,textarea,select{width:100%;padding:12px;border:1px solid #dce3f2;border-radius:10px;margin:6px 0 12px;background:#fbfcff;color:#20243a}
-textarea{min-height:90px;resize:vertical}button{border:0;border-radius:10px;padding:11px 14px;background:#1769ff;color:white;font-weight:bold;cursor:pointer;margin:3px 3px 3px 0}
-button.secondary{background:#68748b}button.light{background:#edf3ff;color:#1752a5}
-.muted{color:#78839a;font-size:12px}.notice{padding:12px;border-radius:10px;background:#eaf2ff;color:#174c9b;margin-bottom:12px;white-space:pre-wrap}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:12px}
-.card{margin:0}.card p{font-size:13px;line-height:1.5;color:#59647b;overflow-wrap:anywhere}.tag{display:inline-block;background:#edf3ff;color:#1752a5;border-radius:20px;padding:5px 9px;font-size:11px;margin:2px}
-.actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}.actions a{display:inline-block;text-decoration:none;background:#1769ff;color:white;border-radius:9px;padding:10px 12px;font-size:13px;font-weight:bold}
-.review{border-top:1px solid #edf0f7;padding:12px 0}.review:first-child{border-top:0}.review p{white-space:pre-wrap;overflow-wrap:anywhere;margin:7px 0}
-.reply{background:#eff5ff;border-left:3px solid #1769ff;border-radius:8px;padding:10px;margin-top:9px;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
-.hiddenLabel{color:#c43d50;font-size:12px;font-weight:bold}.stars{color:#e5a000}
-#profileArea{display:none}.historyItem{padding:11px 0;border-top:1px solid #edf0f7}.historyItem:first-child{border-top:0}
-.empty{padding:15px;text-align:center;color:#78839a;font-size:13px}
-@media(max-width:520px){header h1{font-size:23px}}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6ff;font-family:Arial,sans-serif;color:#20243a}
+header{background:linear-gradient(135deg,#1769ff,#7138d8);color:#fff;padding:25px 16px;text-align:center}
+header h1{margin:0 0 7px;font-size:27px}header p{margin:0;opacity:.92}
+.wrap{max-width:1000px;margin:18px auto;padding:0 13px}
+.panel,.card{background:#fff;border-radius:16px;padding:16px;margin:13px 0;box-shadow:0 4px 16px #243b7410}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d7def0;border-radius:10px;font-size:15px;background:#fff;color:#20243a}
+button,.btn{display:inline-block;border:0;border-radius:10px;padding:11px 14px;background:#1769ff;color:#fff;font-weight:bold;cursor:pointer;text-decoration:none;font-size:14px}
+button.secondary{background:#667085}button:disabled{opacity:.55}
+.controls{display:grid;grid-template-columns:1fr 190px;gap:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:13px}
+.card{margin:0;display:flex;flex-direction:column;gap:9px;overflow-wrap:anywhere}
+.card h3{margin:0;color:#173c8e;font-size:19px}
+.meta{font-size:13px;color:#667085;line-height:1.5}
+.desc{line-height:1.55;font-size:14px;white-space:pre-line}
+.pill{display:inline-block;padding:5px 9px;border-radius:20px;background:#eaf1ff;color:#1755bd;font-size:11px;font-weight:bold;margin:2px 4px 2px 0}
+.latest{background:#fff1c7;color:#8a5700}
+.featurebox,.historybox,.compatbox{background:#f7f9ff;border-radius:10px;padding:10px;font-size:13px;line-height:1.55}
+.sectiontitle{font-size:14px;font-weight:bold;color:#233d7a;margin-bottom:5px}
+.rating{color:#e5a000;letter-spacing:1px}
+.review{border-top:1px solid #edf0f7;padding:10px 0;font-size:13px;line-height:1.5}
+.review small{color:#778099}
+.reply{background:#f0f5ff;border-left:3px solid #1769ff;padding:8px;margin-top:7px;border-radius:6px}
+.reviewform{display:grid;gap:8px;margin-top:8px}
+.reviewform textarea{min-height:70px}
+.notice{font-size:13px;color:#1769ff;min-height:18px}
+.hidden{display:none!important}
+#historyList .review{background:#fafbff;padding:10px;border-radius:9px;margin:8px 0;border:0}
+footer{text-align:center;color:#778099;font-size:12px;padding:25px}
+@media(max-width:600px){.controls{grid-template-columns:1fr}.wrap{padding:0 10px}header h1{font-size:23px}}
 </style>
 </head>
 <body>
-<header><div class="wrap">
-<h1>GCAM ID</h1><p>Koleksi Google Camera dan konfigurasi XML untuk perangkat Android.</p>
-<nav>
-<a href="index.html">Beranda</a><a href="cari-hp.html">Cari HP</a><a href="panduan.html">Panduan</a><a href="tentang.html">Tentang</a>
-</nav>
-</div></header>
-<main>
-<div id="globalNotice" class="notice" style="display:none"></div>
-
-<section class="panel" id="profileArea">
-<h2>Profil & Riwayat Saya</h2>
-<p class="muted">Nama profil dan ulasan tersimpan pada akun anonim di perangkat ini.</p>
-<label for="displayName">Nama tampilan</label>
-<input id="displayName" maxlength="30" placeholder="Masukkan nama (maks. 30 karakter)">
-<button onclick="saveProfile()">Simpan profil</button>
-<div id="profileMessage" class="muted"></div>
-<hr style="border:0;border-top:1px solid #edf0f7;margin:16px 0">
-<h3>Riwayat ulasan saya</h3>
-<div id="historyList" class="muted">Memuat riwayat...</div>
+<header><h1>GCAM ID</h1><p>Koleksi GCam & Config XML untuk berbagai perangkat</p></header>
+<main class="wrap">
+<section class="panel">
+  <div class="controls">
+    <input id="searchInput" type="search" placeholder="Cari GCam, developer, atau tipe HP..." oninput="renderCatalog()">
+    <select id="typeFilter" onchange="renderCatalog()">
+      <option value="all">Semua kategori</option><option value="gcam">Aplikasi GCam</option><option value="config">Config XML</option>
+    </select>
+  </div>
+  <div style="margin-top:10px">
+    <select id="brandFilter" onchange="renderCatalog()">
+      <option value="all">Semua merek HP</option>
+      <option>Google</option><option>Realme</option><option>Xiaomi</option><option>Redmi</option>
+      <option>POCO</option><option>Samsung</option><option>OPPO</option><option>Vivo</option>
+      <option>Infinix</option><option>TECNO</option><option>OnePlus</option><option>Motorola</option>
+    </select>
+  </div>
 </section>
 
 <section class="panel">
-<h2>Temukan GCam & Config</h2>
-<input id="searchInput" placeholder="Cari nama GCam, developer, perangkat..." oninput="renderCatalog()">
-<select id="typeFilter" onchange="renderCatalog()">
-<option value="all">Semua koleksi</option><option value="gcam">GCam APK</option><option value="config">Config XML</option>
-</select>
-<div class="muted" id="resultCount">Memuat katalog...</div>
+  <h3 style="margin:0 0 8px">Profil & Riwayat Ulasan</h3>
+  <div id="profileArea" class="hidden">
+    <p class="meta">Nama profil ulasan</p>
+    <input id="profileName" maxlength="30" placeholder="Masukkan nama tampilan (maks. 30 karakter)">
+    <button onclick="saveProfile()">Simpan Nama</button>
+    <button class="secondary" onclick="toggleHistory()">Riwayat Saya</button>
+    <div id="profileNotice" class="notice"></div>
+    <div id="historyPanel" class="hidden">
+      <h4>Riwayat ulasan saya</h4><div id="historyList">Memuat...</div>
+    </div>
+  </div>
+  <p id="authStatus" class="meta">Menghubungkan akun ulasan...</p>
 </section>
-<div id="catalog" class="grid"></div>
+
+<section><div id="catalogStatus" class="notice">Memuat katalog GCAM ID...</div><div id="catalog" class="grid"></div></section>
 </main>
+<footer>GCAM ID by IGir TV</footer>
 
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
@@ -74,150 +90,157 @@ const firebaseConfig={
  appId:"1:1051299375221:web:23c746ee611724cf9fb03c",
  measurementId:"G-MW1QRX6HPM"
 };
-firebase.initializeApp(firebaseConfig);
-const db=firebase.firestore(),auth=firebase.auth();
-let userAktif=null,namaProfil="Pengguna GCAM",daftarGcam=[],daftarConfig=[],daftarReview={},reviewSaya=[],unsubscribeMine=null;
+if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(),db=firebase.firestore();
+let userAktif=null,namaProfil="Pengguna GCAM",daftarGcam=[],daftarConfig=[],daftarReview={};
+let unsubscribeMine=null,replyCache={};
+
 const $=id=>document.getElementById(id);
-function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function showNotice(msg){$("globalNotice").style.display="block";$("globalNotice").textContent=msg;}
-function safeUrl(url){try{const u=new URL(url);return ["https:","http:"].includes(u.protocol)?u.href:"#";}catch(e){return "#";}}
-function titleOf(x){return x.nama||x.name||"Tanpa nama";}
-function stars(n){return "★".repeat(Math.max(0,Math.min(5,Number(n)||0)))+"☆".repeat(5-Math.max(0,Math.min(5,Number(n)||0)));}
-auth.signInAnonymously().catch(e=>showNotice("Gagal mengaktifkan akun pengguna: "+e.message));
+function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function safeUrl(v){try{const u=new URL(String(v||""));return ["http:","https:"].includes(u.protocol)?u.href:"#";}catch(e){return "#";}}
+function stars(n){n=Math.max(0,Math.min(5,Number(n)||0));return "★".repeat(Math.round(n))+"☆".repeat(5-Math.round(n));}
+function titleOf(d){return d.nama||d.Nama||"Tanpa Nama";}
+function asArray(v){if(Array.isArray(v))return v.filter(Boolean);if(typeof v==="string")return v.split(",").map(x=>x.trim()).filter(Boolean);return [];}
+function showNotice(id,msg){$(id).textContent=msg;}
+function dateText(ts){try{if(ts&&ts.toDate)return ts.toDate().toLocaleDateString("id-ID");if(ts instanceof Date)return ts.toLocaleDateString("id-ID");return "-";}catch(e){return "-";}}
+
 auth.onAuthStateChanged(async user=>{
- if(!user)return;
- userAktif=user;
- $("profileArea").style.display="block";
- await loadProfile();
- listenMyReviews();
- loadCatalog();
+ if(user){userAktif=user; $("profileArea").classList.remove("hidden");$("authStatus").textContent="Akun ulasan aktif.";
+   await loadProfile();listenMyReviews();
+ }else{
+   userAktif=null;$("profileArea").classList.add("hidden");$("authStatus").textContent="Mengaktifkan akun ulasan...";
+   try{await auth.signInAnonymously();}catch(e){$("authStatus").textContent="Ulasan belum tersedia: "+e.message;}
+ }
 });
 async function loadProfile(){
- try{
-  const doc=await db.collection("profiles").doc(userAktif.uid).get();
-  if(doc.exists&&doc.data().displayName)namaProfil=doc.data().displayName;
-  $("displayName").value=namaProfil==="Pengguna GCAM"?"":namaProfil;
- }catch(e){$("profileMessage").textContent="Profil belum dapat dibaca: "+e.message;}
+ if(!userAktif)return;
+ try{const snap=await db.collection("profiles").doc(userAktif.uid).get();
+  if(snap.exists){namaProfil=snap.data().displayName||"Pengguna GCAM";}
+  $("profileName").value=namaProfil;
+ }catch(e){showNotice("profileNotice","Gagal memuat profil: "+e.message);}
 }
 async function saveProfile(){
- const name=$("displayName").value.trim();
- if(name.length<1||name.length>30){$("profileMessage").textContent="Nama harus 1–30 karakter.";return;}
- try{
-  await db.collection("profiles").doc(userAktif.uid).set({
-   displayName:name,
-   updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-  },{merge:true});
-  namaProfil=name;$("profileMessage").textContent="Profil berhasil disimpan.";
- }catch(e){$("profileMessage").textContent="Gagal menyimpan profil: "+e.message;}
+ if(!userAktif)return;
+ const name=$("profileName").value.trim();
+ if(!name||name.length>30){showNotice("profileNotice","Nama harus diisi dan maksimal 30 karakter.");return;}
+ try{await db.collection("profiles").doc(userAktif.uid).set({displayName:name,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+ namaProfil=name;showNotice("profileNotice","Nama profil berhasil disimpan.");
+ }catch(e){showNotice("profileNotice","Gagal menyimpan nama: "+e.message);}
 }
+function toggleHistory(){$("historyPanel").classList.toggle("hidden");if(!$("historyPanel").classList.contains("hidden"))renderHistory();}
 async function loadCatalog(){
+ $("catalogStatus").textContent="Memuat katalog...";
  try{
   const [g,c]=await Promise.all([db.collection("gcam").get(),db.collection("config").get()]);
-  daftarGcam=g.docs.map(d=>({id:d.id,...d.data()}));
-  daftarConfig=c.docs.map(d=>({id:d.id,...d.data()}));
-  await Promise.all(daftarGcam.map(x=>loadReviewsFor(x.id)));
-  renderCatalog();
- }catch(e){$("resultCount").textContent="Gagal memuat katalog: "+e.message;}
+  daftarGcam=g.docs.map(x=>({...x.data(),id:x.id,_type:"gcam"}));
+  daftarConfig=c.docs.map(x=>({...x.data(),id:x.id,_type:"config"}));
+  const reviewJobs=daftarGcam.map(async item=>{try{const s=await db.collection("reviews").where("gcamId","==",item.id).get();daftarReview[item.id]=s.docs.map(d=>({id:d.id,...d.data()}));}catch(e){daftarReview[item.id]=[];}});
+  await Promise.all(reviewJobs);
+  renderCatalog();$("catalogStatus").textContent="Katalog berhasil dimuat.";
+ }catch(e){$("catalogStatus").textContent="Gagal memuat katalog: "+e.message;}
+}
+function matchesBrand(item,brand){
+ if(brand==="all")return true;
+ const vals=[...asArray(item.merek_hp),...asArray(item.kompatibel_hp),item.perangkat||""].join(" ").toLowerCase();
+ return vals.includes(brand.toLowerCase());
 }
 function renderCatalog(){
- const q=$("searchInput").value.trim().toLowerCase(),type=$("typeFilter").value;
- const items=[];
- if(type==="all"||type==="gcam")daftarGcam.forEach(x=>items.push({...x,_type:"gcam"}));
- if(type==="all"||type==="config")daftarConfig.forEach(x=>items.push({...x,_type:"config"}));
- const filtered=items.filter(x=>[titleOf(x),x.versi,x.versi_gcam,x.developer,x.perangkat,x.deskripsi].join(" ").toLowerCase().includes(q));
- $("resultCount").textContent=filtered.length+" item ditemukan";
- $("catalog").innerHTML=filtered.map(x=>{
-  const isG=x._type==="gcam",name=titleOf(x),version=x.versi_gcam||x.versi||"-";
-  const description=x.deskripsi||"Belum ada deskripsi.";
-  const link=isG?(x.link_apk||x.link_download):(x.link_xml||x.link_config);
-  const reviews=daftarReview[x.id]||[];
-  const visible=reviews.filter(r=>r.hidden!==true);
-  const avg=visible.length?(visible.reduce((s,r)=>s+(Number(r.rating)||0),0)/visible.length).toFixed(1):"0.0";
-  return `<article class="card">
-   <span class="tag">${isG?"GCAM APK":"CONFIG XML"}</span>
-   <h3>${esc(name)}</h3>
-   <p>${isG?"Versi: "+esc(version)+"<br>Developer: "+esc(x.developer||"-"):"Versi GCam: "+esc(version)+"<br>Perangkat: "+esc(x.perangkat||"-")}</p>
-   <p>${esc(description)}</p>
-   <div class="muted">Rating publik: <span class="stars">${stars(Math.round(Number(avg)))}</span> ${avg} (${visible.length} ulasan)</div>
-   <div class="actions">${link?`<a href="${esc(safeUrl(link))}" target="_blank" rel="noopener">${isG?"Download APK":"Download XML"}</a>`:"<span class='muted'>Link download belum tersedia.</span>"}</div>
-   ${!isG?"":reviewSection(x.id,reviews)}
-  </article>`;
- }).join("")||'<div class="panel empty">Belum ada item yang cocok.</div>';
+ const q=$("searchInput").value.trim().toLowerCase(),type=$("typeFilter").value,brand=$("brandFilter").value;
+ const items=[...daftarGcam,...daftarConfig].filter(x=>{
+  if(type!=="all"&&x._type!==type)return false;
+  if(!matchesBrand(x,brand))return false;
+  const hay=[titleOf(x),x.versi,x.developer,x.perangkat,x.deskripsi,...asArray(x.merek_hp),...asArray(x.kompatibel_hp)].join(" ").toLowerCase();
+  return !q||hay.includes(q);
+ });
+ const area=$("catalog");area.innerHTML="";
+ if(!items.length){area.innerHTML='<div class="panel">Belum ada data yang cocok dengan pencarian.</div>';return;}
+ items.forEach(item=>{
+  const isG=item._type==="gcam",url=safeUrl(isG?item.link_apk:item.link_xml);
+  const reviews=isG?(daftarReview[item.id]||[]).filter(r=>r.hidden!==true):[];
+  const avg=reviews.length?reviews.reduce((a,r)=>a+(Number(r.rating)||0),0)/reviews.length:0;
+  const brandTags=asArray(item.merek_hp).map(x=>'<span class="pill">'+esc(x)+'</span>').join("");
+  const modelTags=asArray(item.kompatibel_hp).map(x=>'<span class="pill">'+esc(x)+'</span>').join("");
+  const features=asArray(item.fitur);
+  const featureText=features.length?features.join(", "):(item.fitur||"");
+  const history=Array.isArray(item.riwayat_update)?item.riwayat_update:[];
+  const card=document.createElement("article");card.className="card";
+  card.innerHTML=`
+   <div>${isG?'<span class="pill">APLIKASI GCAM</span>':'<span class="pill">CONFIG XML</span>'}
+   ${isG&&item.terbaru===true?'<span class="pill latest">★ VERSI TERBARU</span>':""}</div>
+   <h3>${esc(titleOf(item))}</h3>
+   <div class="meta">${isG?"Versi: "+esc(item.versi||"-")+" · Developer: "+esc(item.developer||"-"):"Untuk: "+esc(item.perangkat||"-")+" · GCam: "+esc(item.versi_gcam||"-")}</div>
+   <div class="desc">${esc(item.deskripsi||"Belum ada deskripsi.")}</div>
+   ${isG?`
+    <div class="featurebox"><div class="sectiontitle">Fitur utama</div>${esc(featureText||"Belum ditambahkan.")}</div>
+    <div class="compatbox"><div class="sectiontitle">Kompatibilitas HP</div><b>Merek:</b><br>${brandTags||'<span class="meta">Belum ditentukan</span>'}<br><b>Model:</b><br>${modelTags||'<span class="meta">Belum ditentukan</span>'}</div>
+    <div class="historybox"><div class="sectiontitle">Riwayat update</div>${history.length?history.map(h=>'<div><b>'+esc(h.versi||"-")+'</b> · '+esc(h.tanggal||"-")+'<br>'+esc(h.catatan||"")+'</div>').join("<hr>"):'Belum ada riwayat update.'}</div>
+    <div class="meta"><span class="rating">${stars(avg)}</span> ${avg?avg.toFixed(1):"Belum ada"} · ${reviews.length} ulasan</div>
+   `:""}
+   <a class="btn" href="${url}" target="_blank" rel="noopener">${isG?"Download APK":"Download Config XML"}</a>
+   ${isG?reviewSection(item.id,reviews):""}`;
+  area.appendChild(card);
+ });
 }
-function reviewSection(gcamId,allReviews){
- const reviews=allReviews.filter(r=>r.hidden!==true);
- const own=allReviews.find(r=>r.uid===userAktif?.uid)||null;
- const id=esc(gcamId);
- return `<div style="margin-top:13px;border-top:1px solid #edf0f7;padding-top:12px">
- <h3>Ulasan pengguna</h3>
- <div>${reviews.map(r=>`<div class="review">
- <b>${esc(r.displayName||"Pengguna GCAM")}</b> <span class="stars">${stars(r.rating)}</span>
- <p>${esc(r.comment)}</p>
- ${r.adminReply?`<div class="reply"><b>Balasan admin</b><br>${esc(r.adminReply)}<div class="muted">${r.adminReplyAt?.toDate?r.adminReplyAt.toDate().toLocaleString("id-ID"):""}</div></div>`:""}
- </div>`).join("")||'<div class="empty">Belum ada ulasan publik.</div>'}</div>
- <h3>${own?"Edit ulasan saya":"Tulis ulasan"}</h3>
- <label>Rating</label><select id="rating-${id}">${[5,4,3,2,1].map(n=>`<option value="${n}" ${Number(own?.rating||5)===n?"selected":""}>${n} bintang</option>`).join("")}</select>
- <textarea id="comment-${id}" maxlength="500" placeholder="Tulis ulasan minimal 5 karakter">${esc(own?.comment||"")}</textarea>
- <button onclick="submitReview('${id}')">${own?"Perbarui ulasan":"Kirim ulasan"}</button>
- </div>`;
+function reviewSection(gcamId,reviews){
+ const own=reviews.find(r=>userAktif&&r.uid===userAktif.uid);
+ const list=reviews.map(r=>`
+  <div class="review"><b>${esc(r.displayName||"Pengguna GCAM")}</b> <span class="rating">${stars(r.rating)}</span>
+  <div>${esc(r.comment||"")}</div><small>${dateText(r.createdAt)}</small>
+  ${r.adminReply?'<div class="reply"><b>Balasan admin</b><br>'+esc(r.adminReply)+'</div>':""}</div>`).join("");
+ return `<div class="featurebox"><div class="sectiontitle">Ulasan pengguna</div>${list||'<span class="meta">Belum ada ulasan. Jadilah yang pertama.</span>'}
+ <div class="reviewform"><label class="meta">Beri rating</label><select id="rating-${esc(gcamId)}"><option value="5">5 - Sangat bagus</option><option value="4">4 - Bagus</option><option value="3">3 - Cukup</option><option value="2">2 - Kurang</option><option value="1">1 - Buruk</option></select>
+ <textarea id="comment-${esc(gcamId)}" maxlength="500" placeholder="Tulis pengalaman menggunakan GCam ini...">${own?esc(own.comment):""}</textarea>
+ <button onclick="submitReview('${esc(gcamId)}')">${own?"Perbarui Ulasan":"Kirim Ulasan"}</button><div id="reviewNotice-${esc(gcamId)}" class="notice"></div></div></div>`;
 }
 async function submitReview(gcamId){
+ if(!userAktif){showNotice("reviewNotice-"+gcamId,"Akun belum siap. Coba lagi.");return;}
  const rating=Number($("rating-"+gcamId).value),comment=$("comment-"+gcamId).value.trim();
- if(comment.length<5||comment.length>500){alert("Ulasan harus 5–500 karakter.");return;}
- if(namaProfil==="Pengguna GCAM"){alert("Simpan nama profil terlebih dahulu.");$("displayName").focus();return;}
- const ref=db.collection("reviews").doc(gcamId+"_"+userAktif.uid);
+ if(!comment){showNotice("reviewNotice-"+gcamId,"Tulis ulasan terlebih dahulu.");return;}
+ const id=gcamId+"_"+userAktif.uid;
+ const data={gcamId,uid:userAktif.uid,rating,comment,displayName:namaProfil,createdAt:firebase.firestore.FieldValue.serverTimestamp()};
  try{
-  const old=await ref.get();
-  if(old.exists){
-   await ref.update({rating,comment,displayName:namaProfil});
-  }else{
-   await ref.set({gcamId,uid:userAktif.uid,rating,comment,displayName:namaProfil,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-  }
-  delete daftarReview[gcamId];
-  await loadReviewsFor(gcamId);
-  renderCatalog();
-  showNotice("Ulasan berhasil disimpan.");
- }catch(e){alert("Gagal menyimpan ulasan: "+e.message);}
+  const ref=db.collection("reviews").doc(id),old=await ref.get();
+  if(old.exists){await ref.update({rating,comment,displayName:namaProfil});}
+  else{await ref.set(data);}
+  showNotice("reviewNotice-"+gcamId,"Ulasan berhasil disimpan.");await loadReviewsFor(gcamId);
+ }catch(e){showNotice("reviewNotice-"+gcamId,"Gagal menyimpan ulasan: "+e.message);}
 }
 async function loadReviewsFor(gcamId){
- try{
-  const snap=await db.collection("reviews").where("gcamId","==",gcamId).get();
-  daftarReview[gcamId]=snap.docs.map(d=>({id:d.id,...d.data()}));
- }catch(e){console.error(e);}
+ try{const s=await db.collection("reviews").where("gcamId","==",gcamId).get();daftarReview[gcamId]=s.docs.map(d=>({id:d.id,...d.data()}));renderCatalog();}
+ catch(e){console.error(e);}
 }
-async function listenMyReviews(){
+function listenMyReviews(){
+ if(!userAktif)return;
  if(unsubscribeMine)unsubscribeMine();
  unsubscribeMine=db.collection("reviews").where("uid","==",userAktif.uid).onSnapshot(snap=>{
-  const old=new Map(reviewSaya.map(r=>[r.id,r.adminReply||""]));
-  reviewSaya=snap.docs.map(d=>({id:d.id,...d.data()}));
-  if(old.size){
-   reviewSaya.forEach(r=>{
-    if(r.adminReply&&old.has(r.id)&&old.get(r.id)!==r.adminReply){
-     showNotice("Ada balasan baru dari admin pada ulasan GCam "+r.gcamId+".");
-     if("Notification" in window&&Notification.permission==="granted")new Notification("GCAM ID",{body:"Admin membalas ulasan Anda."});
-    }
-   });
-  }
+  snap.docChanges().forEach(change=>{
+   if(change.type==="modified"){
+    const r=change.doc.data(),old=replyCache[change.doc.id];
+    if(r.adminReply&&r.adminReply!==old){showNotice("profileNotice","Admin membalas salah satu ulasan Anda.");}
+    replyCache[change.doc.id]=r.adminReply||"";
+   }else if(change.type==="added"){const r=change.doc.data();replyCache[change.doc.id]=r.adminReply||"";}
+  });
   renderHistory();
-  snap.docs.forEach(d=>{const x=d.data();if(x.gcamId)loadReviewsFor(x.gcamId).then(renderCatalog);});
- },e=>{$("historyList").textContent="Gagal memuat riwayat: "+e.message;});
+  snap.docs.forEach(d=>{const r=d.data();if(r.gcamId)loadReviewsFor(r.gcamId);});
+ });
 }
-function renderHistory(){
- if(!reviewSaya.length){$("historyList").innerHTML='<div class="empty">Anda belum pernah mengirim ulasan.</div>';return;}
- $("historyList").innerHTML=reviewSaya.slice().sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)).map(r=>{
-  const g=daftarGcam.find(x=>x.id===r.gcamId),name=g?titleOf(g):r.gcamId;
-  const date=r.createdAt?.toDate?r.createdAt.toDate().toLocaleString("id-ID"):"Baru saja";
-  return `<div class="historyItem"><b>${esc(name)}</b> <span class="stars">${stars(r.rating)}</span>
-  <div class="muted">${esc(date)} · ${r.hidden===true?'<span class="hiddenLabel">Disembunyikan admin</span>':'Tampil publik'}</div>
-  <p>${esc(r.comment)}</p>
-  ${r.adminReply?`<div class="reply"><b>Balasan admin</b><br>${esc(r.adminReply)}</div>`:'<div class="muted">Belum ada balasan admin.</div>'}
-  </div>`;
- }).join("");
+async function renderHistory(){
+ if(!userAktif)return;
+ const area=$("historyList");area.textContent="Memuat riwayat...";
+ try{
+  const s=await db.collection("reviews").where("uid","==",userAktif.uid).get();
+  if(s.empty){area.textContent="Anda belum membuat ulasan.";return;}
+  area.innerHTML="";
+  s.forEach(doc=>{
+   const r=doc.data(),g=daftarGcam.find(x=>x.id===r.gcamId),box=document.createElement("div");box.className="review";
+   box.innerHTML='<b>'+esc(g?titleOf(g):"GCam")+'</b> <span class="rating">'+stars(r.rating)+'</span><p>'+esc(r.comment||"")+'</p><small>'+dateText(r.createdAt)+'</small>'+
+    (r.hidden===true?'<p class="meta">Ulasan ini sedang disembunyikan dari publik.</p>':"")+
+    (r.adminReply?'<div class="reply"><b>Balasan admin</b><br>'+esc(r.adminReply)+'</div>':"");
+   area.appendChild(box);
+  });
+ }catch(e){area.textContent="Gagal memuat riwayat: "+e.message;}
 }
-if("Notification" in window&&Notification.permission==="default"){
- // Notifikasi browser hanya ditawarkan setelah interaksi pengguna.
- document.addEventListener("click",function askPermission(){Notification.requestPermission();document.removeEventListener("click",askPermission);},{once:true});
-}
+loadCatalog();
 </script>
 </body>
 </html>
