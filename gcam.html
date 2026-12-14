@@ -14,7 +14,8 @@ header h1{margin:0 0 7px;font-size:27px}header p{margin:0;opacity:.92}
 .panel,.card{background:#fff;border-radius:16px;padding:16px;margin:13px 0;box-shadow:0 4px 16px #243b7410}
 input,select,textarea{width:100%;padding:12px;border:1px solid #d7def0;border-radius:10px;font-size:15px;background:#fff;color:#20243a}
 button,.btn{display:inline-block;border:0;border-radius:10px;padding:11px 14px;background:#1769ff;color:#fff;font-weight:bold;cursor:pointer;text-decoration:none;font-size:14px}
-button.secondary{background:#667085}button:disabled{opacity:.55}
+button.secondary{background:#667085}button.favorite{background:#fff0f2;color:#c62848;border:1px solid #ffd2dc}button.favorite.active{background:#c62848;color:#fff}
+button:disabled{opacity:.55}
 .controls{display:grid;grid-template-columns:1fr 190px;gap:10px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:13px}
 .card{margin:0;display:flex;flex-direction:column;gap:9px;overflow-wrap:anywhere}
@@ -35,6 +36,8 @@ button.secondary{background:#667085}button:disabled{opacity:.55}
 .hidden{display:none!important}
 #historyList .review{background:#fafbff;padding:10px;border-radius:9px;margin:8px 0;border:0}
 footer{text-align:center;color:#778099;font-size:12px;padding:25px}
+.favoritebar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.favoritebar button{flex:1;min-width:145px}
 @media(max-width:600px){.controls{grid-template-columns:1fr}.wrap{padding:0 10px}header h1{font-size:23px}}
 </style>
 </head>
@@ -55,6 +58,18 @@ footer{text-align:center;color:#778099;font-size:12px;padding:25px}
       <option>POCO</option><option>Samsung</option><option>OPPO</option><option>Vivo</option>
       <option>Infinix</option><option>TECNO</option><option>OnePlus</option><option>Motorola</option>
     </select>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="favoritebar">
+    <h3 style="margin:0;flex:1">❤️ GCam Favorit Saya</h3>
+    <button class="secondary" id="toggleFavorites" onclick="toggleFavorites()">Lihat Favorit</button>
+  </div>
+  <p class="meta">Simpan GCam yang ingin kamu temukan kembali. Favorit tersimpan di akun pengguna ini.</p>
+  <div id="favoriteNotice" class="notice">Menghubungkan favorit...</div>
+  <div id="favoritePanel" class="hidden">
+    <div id="favoriteList" class="grid"></div>
   </div>
 </section>
 
@@ -93,7 +108,8 @@ const firebaseConfig={
 if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.firestore();
 let userAktif=null,namaProfil="Pengguna GCAM",daftarGcam=[],daftarConfig=[],daftarReview={};
-let unsubscribeMine=null,replyCache={};
+let unsubscribeMine=null,replyCache={},unsubscribeFavorites=null;
+let favoriteIds=new Set(),favoritesOpen=false;
 
 const $=id=>document.getElementById(id);
 function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -105,16 +121,31 @@ function showNotice(id,msg){$(id).textContent=msg;}
 function dateText(ts){try{if(ts&&ts.toDate)return ts.toDate().toLocaleDateString("id-ID");if(ts instanceof Date)return ts.toLocaleDateString("id-ID");return "-";}catch(e){return "-";}}
 
 auth.onAuthStateChanged(async user=>{
- if(user){userAktif=user; $("profileArea").classList.remove("hidden");$("authStatus").textContent="Akun ulasan aktif.";
-   await loadProfile();listenMyReviews();
+ if(user){
+   userAktif=user;
+   $("profileArea").classList.remove("hidden");
+   $("authStatus").textContent="Akun ulasan dan favorit aktif.";
+   await loadProfile();
+   listenMyReviews();
+   listenFavorites();
  }else{
-   userAktif=null;$("profileArea").classList.add("hidden");$("authStatus").textContent="Mengaktifkan akun ulasan...";
-   try{await auth.signInAnonymously();}catch(e){$("authStatus").textContent="Ulasan belum tersedia: "+e.message;}
+   userAktif=null;
+   favoriteIds=new Set();
+   if(unsubscribeFavorites){unsubscribeFavorites();unsubscribeFavorites=null;}
+   $("profileArea").classList.add("hidden");
+   $("authStatus").textContent="Mengaktifkan akun ulasan...";
+   showNotice("favoriteNotice","Mengaktifkan akun favorit...");
+   try{await auth.signInAnonymously();}catch(e){
+     $("authStatus").textContent="Ulasan belum tersedia: "+e.message;
+     showNotice("favoriteNotice","Favorit belum tersedia: "+e.message);
+   }
  }
 });
+
 async function loadProfile(){
  if(!userAktif)return;
- try{const snap=await db.collection("profiles").doc(userAktif.uid).get();
+ try{
+  const snap=await db.collection("profiles").doc(userAktif.uid).get();
   if(snap.exists){namaProfil=snap.data().displayName||"Pengguna GCAM";}
   $("profileName").value=namaProfil;
  }catch(e){showNotice("profileNotice","Gagal memuat profil: "+e.message);}
@@ -123,20 +154,99 @@ async function saveProfile(){
  if(!userAktif)return;
  const name=$("profileName").value.trim();
  if(!name||name.length>30){showNotice("profileNotice","Nama harus diisi dan maksimal 30 karakter.");return;}
- try{await db.collection("profiles").doc(userAktif.uid).set({displayName:name,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
- namaProfil=name;showNotice("profileNotice","Nama profil berhasil disimpan.");
+ try{
+  await db.collection("profiles").doc(userAktif.uid).set({displayName:name,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  namaProfil=name;showNotice("profileNotice","Nama profil berhasil disimpan.");
  }catch(e){showNotice("profileNotice","Gagal menyimpan nama: "+e.message);}
 }
-function toggleHistory(){$("historyPanel").classList.toggle("hidden");if(!$("historyPanel").classList.contains("hidden"))renderHistory();}
+function toggleHistory(){
+ $("historyPanel").classList.toggle("hidden");
+ if(!$("historyPanel").classList.contains("hidden"))renderHistory();
+}
+function toggleFavorites(){
+ favoritesOpen=!favoritesOpen;
+ $("favoritePanel").classList.toggle("hidden",!favoritesOpen);
+ $("toggleFavorites").textContent=favoritesOpen?"Tutup Favorit":"Lihat Favorit";
+ if(favoritesOpen)renderFavorites();
+}
+function favoriteDocId(gcamId){return userAktif.uid+"_"+gcamId;}
+function listenFavorites(){
+ if(!userAktif)return;
+ if(unsubscribeFavorites)unsubscribeFavorites();
+ showNotice("favoriteNotice","Memuat daftar favorit...");
+ unsubscribeFavorites=db.collection("favorites").where("uid","==",userAktif.uid).onSnapshot(snapshot=>{
+  favoriteIds=new Set(snapshot.docs.map(doc=>doc.data().gcamId).filter(Boolean));
+  showNotice("favoriteNotice",favoriteIds.size+" GCam tersimpan di favorit.");
+  renderCatalog();
+  if(favoritesOpen)renderFavorites();
+ },error=>{
+  showNotice("favoriteNotice","Gagal memuat favorit: "+error.message+" (periksa Firestore Rules).");
+ });
+}
+async function toggleFavorite(gcamId){
+ if(!userAktif){alert("Akun belum siap. Coba beberapa saat lagi.");return;}
+ const ref=db.collection("favorites").doc(favoriteDocId(gcamId));
+ const isSaved=favoriteIds.has(gcamId);
+ try{
+  if(isSaved){
+   await ref.delete();
+   favoriteIds.delete(gcamId);
+   showNotice("favoriteNotice","GCam dihapus dari favorit.");
+  }else{
+   await ref.set({
+    uid:userAktif.uid,
+    gcamId:gcamId,
+    createdAt:firebase.firestore.FieldValue.serverTimestamp()
+   });
+   favoriteIds.add(gcamId);
+   showNotice("favoriteNotice","GCam berhasil ditambahkan ke favorit.");
+  }
+  renderCatalog();
+  if(favoritesOpen)renderFavorites();
+ }catch(e){
+  showNotice("favoriteNotice","Gagal memperbarui favorit: "+e.message);
+ }
+}
+function favoriteCard(item){
+ const card=document.createElement("article");
+ card.className="card";
+ const reviews=(daftarReview[item.id]||[]).filter(r=>r.hidden!==true);
+ const avg=reviews.length?reviews.reduce((a,r)=>a+(Number(r.rating)||0),0)/reviews.length:0;
+ const url=safeUrl(item.link_apk);
+ card.innerHTML=`
+  <div><span class="pill">APLIKASI GCAM</span>${item.terbaru===true?'<span class="pill latest">★ VERSI TERBARU</span>':""}</div>
+  <h3>${esc(titleOf(item))}</h3>
+  <div class="meta">Versi: ${esc(item.versi||"-")} · Developer: ${esc(item.developer||"-")}</div>
+  <div class="meta"><span class="rating">${stars(avg)}</span> ${avg?avg.toFixed(1):"Belum ada"} · ${reviews.length} ulasan</div>
+  <button class="favorite active" onclick="toggleFavorite('${esc(item.id)}')">♥ Hapus dari Favorit</button>
+  <a class="btn" href="${url}" target="_blank" rel="noopener">Download APK</a>`;
+ return card;
+}
+function renderFavorites(){
+ const area=$("favoriteList");
+ area.innerHTML="";
+ const items=daftarGcam.filter(item=>favoriteIds.has(item.id));
+ if(!items.length){
+  area.innerHTML='<div class="panel">Belum ada GCam favorit. Tekan tombol ❤️ pada kartu GCam untuk menyimpannya.</div>';
+  return;
+ }
+ items.forEach(item=>area.appendChild(favoriteCard(item)));
+}
+
 async function loadCatalog(){
  $("catalogStatus").textContent="Memuat katalog...";
  try{
   const [g,c]=await Promise.all([db.collection("gcam").get(),db.collection("config").get()]);
   daftarGcam=g.docs.map(x=>({...x.data(),id:x.id,_type:"gcam"}));
   daftarConfig=c.docs.map(x=>({...x.data(),id:x.id,_type:"config"}));
-  const reviewJobs=daftarGcam.map(async item=>{try{const s=await db.collection("reviews").where("gcamId","==",item.id).get();daftarReview[item.id]=s.docs.map(d=>({id:d.id,...d.data()}));}catch(e){daftarReview[item.id]=[];}});
+  const reviewJobs=daftarGcam.map(async item=>{
+   try{const s=await db.collection("reviews").where("gcamId","==",item.id).get();daftarReview[item.id]=s.docs.map(d=>({id:d.id,...d.data()}));}
+   catch(e){daftarReview[item.id]=[];}
+  });
   await Promise.all(reviewJobs);
-  renderCatalog();$("catalogStatus").textContent="Katalog berhasil dimuat.";
+  renderCatalog();
+  $("catalogStatus").textContent="Katalog berhasil dimuat.";
+  if(favoritesOpen)renderFavorites();
  }catch(e){$("catalogStatus").textContent="Gagal memuat katalog: "+e.message;}
 }
 function matchesBrand(item,brand){
@@ -175,6 +285,7 @@ function renderCatalog(){
     <div class="compatbox"><div class="sectiontitle">Kompatibilitas HP</div><b>Merek:</b><br>${brandTags||'<span class="meta">Belum ditentukan</span>'}<br><b>Model:</b><br>${modelTags||'<span class="meta">Belum ditentukan</span>'}</div>
     <div class="historybox"><div class="sectiontitle">Riwayat update</div>${history.length?history.map(h=>'<div><b>'+esc(h.versi||"-")+'</b> · '+esc(h.tanggal||"-")+'<br>'+esc(h.catatan||"")+'</div>').join("<hr>"):'Belum ada riwayat update.'}</div>
     <div class="meta"><span class="rating">${stars(avg)}</span> ${avg?avg.toFixed(1):"Belum ada"} · ${reviews.length} ulasan</div>
+    <button class="favorite ${favoriteIds.has(item.id)?"active":""}" onclick="toggleFavorite('${esc(item.id)}')">${favoriteIds.has(item.id)?"♥ Hapus dari Favorit":"♡ Tambah ke Favorit"}</button>
    `:""}
    <a class="btn" href="${url}" target="_blank" rel="noopener">${isG?"Download APK":"Download Config XML"}</a>
    ${isG?reviewSection(item.id,reviews):""}`;
