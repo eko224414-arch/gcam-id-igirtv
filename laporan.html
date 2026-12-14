@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1769ff">
+<title>Laporan & Request - GCAM ID</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6ff;font-family:Arial,sans-serif;color:#20243a}
+header{background:linear-gradient(135deg,#1769ff,#7138d8);color:#fff;padding:24px 16px;text-align:center}
+header h1{margin:0 0 7px;font-size:25px}header p{margin:0;opacity:.92}
+.wrap{max-width:650px;margin:20px auto;padding:0 13px}
+.panel{background:#fff;border-radius:16px;padding:18px;margin:13px 0;box-shadow:0 4px 16px #243b7410}
+label{display:block;font-size:13px;font-weight:bold;margin:13px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d7def0;border-radius:10px;font-size:15px;background:#fff;color:#20243a}
+textarea{min-height:125px;resize:vertical}
+button,.btn{display:inline-block;border:0;border-radius:10px;padding:12px 15px;background:#1769ff;color:#fff;font-weight:bold;cursor:pointer;text-decoration:none;font-size:14px}
+button:disabled{opacity:.55;cursor:not-allowed}
+.secondary{background:#667085}
+.notice{font-size:13px;line-height:1.5;margin-top:12px;min-height:18px;color:#1769ff;overflow-wrap:anywhere}
+.meta{font-size:13px;color:#667085;line-height:1.5}
+footer{text-align:center;color:#778099;font-size:12px;padding:22px}
+</style>
+</head>
+<body>
+<header>
+  <h1>GCAM ID</h1>
+  <p>Pusat Laporan & Request</p>
+</header>
+<main class="wrap">
+  <section class="panel">
+    <h3 style="margin:0 0 8px">Kirim Laporan atau Request</h3>
+    <p class="meta">Laporkan tautan yang bermasalah, ajukan GCam atau Config untuk perangkatmu, atau kirim saran. Jangan masukkan kata sandi atau informasi pribadi.</p>
+
+    <label for="category">Kategori</label>
+    <select id="category">
+      <option value="Link APK Rusak">Link APK Rusak</option>
+      <option value="Link XML Rusak">Link XML Rusak</option>
+      <option value="Request GCam">Request GCam</option>
+      <option value="Request Config">Request Config</option>
+      <option value="Saran">Saran</option>
+      <option value="Lainnya">Lainnya</option>
+    </select>
+
+    <label for="device">Merek dan tipe HP (opsional)</label>
+    <input id="device" maxlength="100" placeholder="Contoh: Realme 5">
+
+    <label for="message">Pesan</label>
+    <textarea id="message" maxlength="1000" placeholder="Jelaskan laporan atau request kamu (maksimal 1000 karakter)."></textarea>
+
+    <button id="sendButton" type="button" onclick="sendReport()">Kirim Laporan</button>
+    <a class="btn secondary" href="gcam.html" style="margin-left:5px">Kembali ke Katalog</a>
+    <div id="status" class="notice" aria-live="polite"></div>
+  </section>
+</main>
+<footer>GCAM ID by IGir TV</footer>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyB5CYRgzqY9ozduh4B25709CIhpcIp4Rgg",
+  authDomain: "gcam-id-igirtv.firebaseapp.com",
+  projectId: "gcam-id-igirtv",
+  storageBucket: "gcam-id-igirtv.firebasestorage.app",
+  messagingSenderId: "1051299375221",
+  appId: "1:1051299375221:web:23c746ee611724cf9fb03c",
+  measurementId: "G-MW1QRX6HPM"
+};
+
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+let activeUser = null;
+let authReady = false;
+
+auth.onAuthStateChanged(async user => {
+  if (user) {
+    activeUser = user;
+    authReady = true;
+    document.getElementById("status").textContent = "Akun siap. Kamu bisa mengirim laporan.";
+  } else {
+    try {
+      await auth.signInAnonymously();
+    } catch (error) {
+      authReady = false;
+      document.getElementById("status").textContent =
+        "Tidak dapat mengaktifkan akun: " + error.message;
+    }
+  }
+});
+
+async function sendReport() {
+  const button = document.getElementById("sendButton");
+  const status = document.getElementById("status");
+  const category = document.getElementById("category").value;
+  const device = document.getElementById("device").value.trim();
+  const message = document.getElementById("message").value.trim();
+
+  if (!authReady || !activeUser) {
+    status.textContent = "Akun belum siap. Tunggu sebentar lalu coba lagi.";
+    return;
+  }
+  if (!message) {
+    status.textContent = "Pesan laporan atau request wajib diisi.";
+    return;
+  }
+  if (message.length > 1000) {
+    status.textContent = "Pesan maksimal 1000 karakter.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Mengirim...";
+  status.textContent = "Sedang mengirim laporan...";
+
+  try {
+    await db.collection("reports").add({
+      uid: activeUser.uid,
+      category: category,
+      device: device,
+      message: message,
+      status: "Menunggu",
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    document.getElementById("message").value = "";
+    document.getElementById("device").value = "";
+    status.textContent = "Laporan berhasil dikirim. Terima kasih sudah membantu GCAM ID!";
+  } catch (error) {
+    status.textContent = "Laporan belum terkirim: " + error.message +
+      ". Pastikan Firestore Rules untuk reports sudah dipasang dan dipublikasikan.";
+  } finally {
+    button.disabled = false;
+    button.textContent = "Kirim Laporan";
+  }
+}
+</script>
+</body>
+</html>
