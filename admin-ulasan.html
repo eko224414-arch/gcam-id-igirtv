@@ -34,6 +34,10 @@ button:disabled{opacity:.5}
 .status{display:inline-block;padding:6px 9px;border-radius:20px;font-size:12px;background:#d9f7e5;color:#16743a}
 .status.off{background:#fff0cf;color:#8b5900}
 .hidden{display:none}
+.notice{background:#eaf2ff;border:1px solid #b9d2ff;padding:14px;border-radius:12px;margin-top:14px}
+.notice strong{color:#075bea}
+.notice.new{background:#e2f8e9;border-color:#9cdeb0}
+.notice p{margin:6px 0 0;font-size:13px}
 footer{text-align:center;padding:25px;color:#888;font-size:12px}
 </style>
 </head>
@@ -59,6 +63,7 @@ footer{text-align:center;padding:25px;color:#888;font-size:12px}
 <section id="dashboard" class="hidden">
 <div class="card">
 <h2>📊 Dashboard Ulasan</h2>
+
 <div class="stats">
 <div class="stat">
 <strong id="totalReview">0</strong>
@@ -68,8 +73,25 @@ footer{text-align:center;padding:25px;color:#888;font-size:12px}
 <strong id="averageRating">0.0</strong>
 <small>Rata-rata Rating</small>
 </div>
+<div class="stat">
+<strong id="newReviewCount">0</strong>
+<small>Ulasan Baru</small>
 </div>
-<button id="refreshBtn" style="margin-top:15px">↻ Muat Ulang</button>
+<div class="stat">
+<strong id="connectionStatus">●</strong>
+<small>Status Notifikasi</small>
+</div>
+</div>
+
+<div class="notice" id="notificationBox">
+<strong id="notificationTitle">🔔 Notifikasi aktif</strong>
+<p id="notificationMessage">Menunggu ulasan baru masuk...</p>
+</div>
+
+<button id="resetNewBtn" style="background:#596579;margin-top:12px">
+Tandai Sudah Dibaca
+</button>
+<button id="refreshBtn" style="margin-top:12px">↻ Muat Ulang</button>
 <button id="logoutBtn" style="background:#596579">Keluar</button>
 </div>
 
@@ -109,6 +131,10 @@ const dashboard=document.getElementById("dashboard");
 const loginStatus=document.getElementById("loginStatus");
 const reviewList=document.getElementById("reviewList");
 
+let berhentiMendengar=null;
+let jumlahBaru=0;
+let notifikasiPertama=true;
+
 function elemen(tag,text,kelas){
  const e=document.createElement(tag);
  if(text!==undefined)e.textContent=text;
@@ -119,6 +145,31 @@ function elemen(tag,text,kelas){
 function tanggal(value){
  if(!value || !value.toDate)return "Tanggal tidak tersedia";
  return value.toDate().toLocaleString("id-ID");
+}
+
+function perbaruiNotifikasi(){
+ document.getElementById("newReviewCount").textContent=jumlahBaru;
+}
+
+function tampilkanNotifikasi(jumlah){
+ const box=document.getElementById("notificationBox");
+ box.classList.add("new");
+
+ document.getElementById("notificationTitle").textContent=
+  "🔔 Ada ulasan baru!";
+
+ document.getElementById("notificationMessage").textContent=
+  jumlah+" ulasan baru masuk ke GCAM ID.";
+
+ if("Notification" in window && Notification.permission==="granted"){
+  try{
+   new Notification("Ulasan Baru - GCAM ID",{
+    body:jumlah+" ulasan baru masuk ke katalog GCAM ID."
+   });
+  }catch(error){
+   console.log("Notifikasi browser tidak tersedia:",error);
+  }
+ }
 }
 
 async function muatUlasan(){
@@ -165,9 +216,9 @@ async function muatUlasan(){
    box.appendChild(elemen("strong",
     namaGcam[r.gcamId] || r.gcamId || "GCam tidak diketahui"));
 
+   const rating=Math.max(0,Math.min(5,Number(r.rating)||0));
    box.appendChild(elemen("div",
-    "★".repeat(Math.max(0,Math.min(5,Number(r.rating)||0)))+
-    "☆".repeat(5-Math.max(0,Math.min(5,Number(r.rating)||0))),
+    "★".repeat(rating)+"☆".repeat(5-rating),
     "stars"));
 
    box.appendChild(elemen("p",r.comment || "Tanpa komentar","comment"));
@@ -222,14 +273,78 @@ async function muatUlasan(){
  }
 }
 
+function mulaiNotifikasi(){
+ if(berhentiMendengar){
+  berhentiMendengar();
+  berhentiMendengar=null;
+ }
+
+ notifikasiPertama=true;
+ jumlahBaru=0;
+ perbaruiNotifikasi();
+
+ document.getElementById("connectionStatus").textContent="●";
+ document.getElementById("notificationTitle").textContent="🔔 Notifikasi aktif";
+ document.getElementById("notificationMessage").textContent=
+  "Menunggu ulasan baru masuk...";
+
+ berhentiMendengar=db.collection("reviews").onSnapshot(snapshot=>{
+  document.getElementById("connectionStatus").textContent="Aktif";
+
+  if(notifikasiPertama){
+   notifikasiPertama=false;
+   return;
+  }
+
+  let tambahan=0;
+
+  snapshot.docChanges().forEach(change=>{
+   if(change.type==="added"){
+    tambahan++;
+   }
+  });
+
+  if(tambahan>0){
+   jumlahBaru+=tambahan;
+   perbaruiNotifikasi();
+   tampilkanNotifikasi(tambahan);
+   muatUlasan();
+  }
+
+ },error=>{
+  document.getElementById("connectionStatus").textContent="Error";
+  document.getElementById("notificationTitle").textContent=
+   "⚠️ Notifikasi bermasalah";
+  document.getElementById("notificationMessage").textContent=
+   error.message;
+  console.error(error);
+ });
+}
+
 async function periksaAdmin(user){
  if(user && user.uid===ADMIN_UID){
   loginBox.classList.add("hidden");
   dashboard.classList.remove("hidden");
+
   await muatUlasan();
+  mulaiNotifikasi();
+
+  if("Notification" in window && Notification.permission==="default"){
+   try{
+    await Notification.requestPermission();
+   }catch(error){
+    console.log("Izin notifikasi tidak diberikan.");
+   }
+  }
  }else{
+  if(berhentiMendengar){
+   berhentiMendengar();
+   berhentiMendengar=null;
+  }
+
   dashboard.classList.add("hidden");
   loginBox.classList.remove("hidden");
+
   if(user){
    loginStatus.textContent="Akun ini bukan akun admin.";
    await auth.signOut();
@@ -260,7 +375,19 @@ document.getElementById("loginBtn").onclick=async()=>{
 };
 
 document.getElementById("logoutBtn").onclick=()=>auth.signOut();
+
 document.getElementById("refreshBtn").onclick=muatUlasan;
+
+document.getElementById("resetNewBtn").onclick=()=>{
+ jumlahBaru=0;
+ perbaruiNotifikasi();
+
+ document.getElementById("notificationBox").classList.remove("new");
+ document.getElementById("notificationTitle").textContent=
+  "✓ Notifikasi sudah dibaca";
+ document.getElementById("notificationMessage").textContent=
+  "Tidak ada notifikasi baru yang belum dibaca.";
+};
 
 auth.onAuthStateChanged(user=>{
  periksaAdmin(user);
