@@ -169,17 +169,54 @@ async function toggleFavorite(gcamId){
  }catch(e){showNotice("favoriteNotice","Gagal memperbarui favorit: "+e.message);}
 }
 
-/* Tahap 7: setiap dokumen statistik memakai ID type_itemId dan field count/type/name/itemId */
+
+/* Tahap 9: Statistik total dan riwayat download */
 async function catatDownload(item,type){
- if(!userAktif)throw new Error("Akun belum siap untuk mencatat download.");
- const docId=type+"_"+item.id;
- await db.collection("downloadStats").doc(docId).set({
-  itemId:item.id,type:type,name:titleOf(item),
-  count:firebase.firestore.FieldValue.increment(1),
-  updatedAt:firebase.firestore.FieldValue.serverTimestamp()
- },{merge:true});
+ if(!userAktif)throw new Error("Akun belum siap.");
+
+ const nama=titleOf(item);
+
+ // Statistik total Tahap 7
+ try{
+  await db.collection("downloadStats").doc(type+"_"+item.id).set({
+   itemId:item.id,
+   type:type,
+   name:nama,
+   count:firebase.firestore.FieldValue.increment(1),
+   updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+  },{merge:true});
+ }catch(e){
+  console.warn("Statistik total gagal:",e);
+ }
+
+ // Riwayat klik Tahap 9
+ await db.collection("downloadEvents").add({
+  uid:userAktif.uid,
+  itemId:item.id,
+  type:type,
+  name:nama,
+  clickedAt:firebase.firestore.FieldValue.serverTimestamp()
+ });
 }
+
 async function bukaDownload(item,type){
+ const url=safeUrl(type==="gcam"?item.link_apk:item.link_xml);
+
+ if(url==="#"){
+  alert("Link download belum tersedia atau tidak valid.");
+  return;
+ }
+
+ try{
+  await catatDownload(item,type);
+ }catch(e){
+  console.warn("Riwayat download gagal:",e);
+  showNotice("catalogStatus","Riwayat klik gagal dicatat: "+e.message);
+ }
+
+ window.location.href=url;
+}
+
  const url=safeUrl(type==="gcam"?item.link_apk:item.link_xml);
  if(url==="#"){alert("Link download belum tersedia atau tidak valid.");return;}
  try{await catatDownload(item,type);}
