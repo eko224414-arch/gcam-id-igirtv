@@ -18,17 +18,21 @@ main{max-width:750px;margin:auto;padding:18px}
 .card{background:white;padding:18px;border-radius:16px;margin:13px 0;box-shadow:0 3px 12px #dce2f5}
 h2{font-size:19px;margin-top:0}
 input{width:100%;padding:13px;border:1px solid #ddd;border-radius:10px;margin:7px 0}
-button{border:0;padding:12px 17px;border-radius:10px;background:#1769ff;color:white;font-weight:bold}
+button{border:0;padding:12px 15px;border-radius:10px;background:#1769ff;color:white;font-weight:bold;margin:4px 3px 4px 0}
 button:disabled{opacity:.5}
 .danger{background:#dc3545}
+.moderate{background:#e5a000;color:#222}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .stat{background:#edf2ff;padding:18px;border-radius:13px}
 .stat strong{font-size:25px;display:block;color:#1769ff}
 .review{background:#f7f8fc;padding:15px;border-radius:12px;margin:12px 0}
+.review.hidden-review{border:2px dashed #e5a000}
 .stars{color:#e5a000;font-size:19px}
 .meta{font-size:12px;color:#777;margin-top:7px}
 .comment{font-size:14px;line-height:1.6;overflow-wrap:anywhere}
 .message{text-align:center;padding:20px;color:#777}
+.status{display:inline-block;padding:6px 9px;border-radius:20px;font-size:12px;background:#d9f7e5;color:#16743a}
+.status.off{background:#fff0cf;color:#8b5900}
 .hidden{display:none}
 footer{text-align:center;padding:25px;color:#888;font-size:12px}
 </style>
@@ -43,7 +47,6 @@ footer{text-align:center;padding:25px;color:#888;font-size:12px}
 </header>
 
 <main>
-
 <section class="card" id="loginBox">
 <h2>🔐 Login Admin</h2>
 <p>Masuk menggunakan akun admin GCAM ID.</p>
@@ -54,7 +57,6 @@ footer{text-align:center;padding:25px;color:#888;font-size:12px}
 </section>
 
 <section id="dashboard" class="hidden">
-
 <div class="card">
 <h2>📊 Dashboard Ulasan</h2>
 <div class="stats">
@@ -68,7 +70,7 @@ footer{text-align:center;padding:25px;color:#888;font-size:12px}
 </div>
 </div>
 <button id="refreshBtn" style="margin-top:15px">↻ Muat Ulang</button>
-<button id="logoutBtn" style="background:#596579;margin-top:15px">Keluar</button>
+<button id="logoutBtn" style="background:#596579">Keluar</button>
 </div>
 
 <div class="card">
@@ -77,9 +79,7 @@ footer{text-align:center;padding:25px;color:#888;font-size:12px}
 <div class="message">Memuat ulasan...</div>
 </div>
 </div>
-
 </section>
-
 </main>
 
 <footer>GCAM ID © 2026 · Admin IGir TV</footer>
@@ -102,7 +102,6 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth();
 const db=firebase.firestore();
-
 const ADMIN_UID="MShiCwciTwgQObJJS365MNErSwW2";
 
 const loginBox=document.getElementById("loginBox");
@@ -148,8 +147,8 @@ async function muatUlasan(){
   document.getElementById("totalReview").textContent=reviews.length;
 
   const total=reviews.reduce((sum,r)=>sum+(Number(r.rating)||0),0);
-  const avg=reviews.length?(total/reviews.length).toFixed(1):"0.0";
-  document.getElementById("averageRating").textContent=avg;
+  document.getElementById("averageRating").textContent=
+   reviews.length?(total/reviews.length).toFixed(1):"0.0";
 
   reviewList.innerHTML="";
 
@@ -159,19 +158,50 @@ async function muatUlasan(){
   }
 
   reviews.forEach(r=>{
-   const box=elemen("div",undefined,"review");
+   const disembunyikan=r.hidden===true;
+   const box=elemen("div",undefined,
+    disembunyikan?"review hidden-review":"review");
 
-   box.appendChild(elemen("strong",namaGcam[r.gcamId] || r.gcamId || "GCam tidak diketahui"));
-   box.appendChild(elemen("div","★".repeat(Math.max(0,Math.min(5,Number(r.rating)||0)))+"☆".repeat(5-Math.max(0,Math.min(5,Number(r.rating)||0))),"stars"));
+   box.appendChild(elemen("strong",
+    namaGcam[r.gcamId] || r.gcamId || "GCam tidak diketahui"));
+
+   box.appendChild(elemen("div",
+    "★".repeat(Math.max(0,Math.min(5,Number(r.rating)||0)))+
+    "☆".repeat(5-Math.max(0,Math.min(5,Number(r.rating)||0))),
+    "stars"));
+
    box.appendChild(elemen("p",r.comment || "Tanpa komentar","comment"));
    box.appendChild(elemen("div","UID: "+(r.uid || "-"),"meta"));
    box.appendChild(elemen("div",tanggal(r.createdAt),"meta"));
 
-   const del=elemen("button","Hapus Ulasan","danger");
-   del.style.marginTop="12px";
+   box.appendChild(elemen("span",
+    disembunyikan?"Disembunyikan dari pengunjung":"Tampil untuk pengunjung",
+    disembunyikan?"status off":"status"));
 
+   const toggle=elemen("button",
+    disembunyikan?"Tampilkan Ulasan":"Sembunyikan Ulasan",
+    "moderate");
+   toggle.style.marginTop="12px";
+
+   toggle.addEventListener("click",async()=>{
+    const aksi=disembunyikan?"menampilkan":"menyembunyikan";
+    if(!confirm("Yakin ingin "+aksi+" ulasan ini?"))return;
+
+    toggle.disabled=true;
+    try{
+     await db.collection("reviews").doc(r.id).update({
+      hidden:!disembunyikan
+     });
+     await muatUlasan();
+    }catch(error){
+     alert("Gagal mengubah status: "+error.message);
+     toggle.disabled=false;
+    }
+   });
+
+   const del=elemen("button","Hapus Ulasan","danger");
    del.addEventListener("click",async()=>{
-    if(!confirm("Yakin ingin menghapus ulasan ini?"))return;
+    if(!confirm("Yakin ingin menghapus ulasan ini secara permanen?"))return;
     del.disabled=true;
     try{
      await db.collection("reviews").doc(r.id).delete();
@@ -182,6 +212,7 @@ async function muatUlasan(){
     }
    });
 
+   box.appendChild(toggle);
    box.appendChild(del);
    reviewList.appendChild(box);
   });
@@ -209,6 +240,7 @@ async function periksaAdmin(user){
 document.getElementById("loginBtn").onclick=async()=>{
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
+
  if(!email || !password){
   loginStatus.textContent="Masukkan email dan password.";
   return;
