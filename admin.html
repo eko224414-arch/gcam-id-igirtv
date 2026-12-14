@@ -15,7 +15,12 @@ textarea{min-height:85px}button{border:0;padding:12px 16px;border-radius:10px;ba
 button.gray{background:#475569}button.danger{background:#dc2626}.status{font-size:13px;color:#64748b;overflow-wrap:anywhere}
 #dashboard{display:none}.item{border:1px solid #e2e8f0;padding:15px;border-radius:12px;margin:12px 0;overflow-wrap:anywhere}
 .item p{margin:7px 0;font-size:13px;line-height:1.5}.hint{font-size:12px;color:#64748b;margin-top:-7px;margin-bottom:10px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:600px){.row{grid-template-columns:1fr}}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:#eff6ff;border-radius:12px;padding:14px;text-align:center}
+.stat b{display:block;font-size:26px;color:#1d4ed8;margin-top:5px}
+.popular{padding:10px;border-bottom:1px solid #e2e8f0;font-size:14px;line-height:1.5}
+@media(max-width:600px){.row{grid-template-columns:1fr}.stats{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -27,7 +32,22 @@ button.gray{background:#475569}button.danger{background:#dc2626}.status{font-siz
 <button onclick="login()">Masuk</button><p id="pesanLogin" class="status"></p>
 </section>
 <section id="dashboard">
-<div class="card"><h2>Dashboard Admin</h2><p>Kelola katalog, kompatibilitas, dan riwayat pembaruan GCAM ID.</p><button class="danger" onclick="logout()">Logout</button></div>
+<div class="card"><h2>Dashboard Admin</h2><p>Kelola katalog, kompatibilitas, riwayat pembaruan, dan statistik klik download GCAM ID.</p><button class="danger" onclick="logout()">Logout</button></div>
+
+<div class="card">
+<h2>Statistik Download</h2>
+<p class="status">Angka menunjukkan klik tombol download, bukan konfirmasi file berhasil diunduh.</p>
+<div class="stats">
+ <div class="stat">Total klik download<b id="totalClicks">—</b></div>
+ <div class="stat">Klik APK<b id="apkClicks">—</b></div>
+ <div class="stat">Klik Config XML<b id="xmlClicks">—</b></div>
+</div>
+<h3>Konten paling populer</h3>
+<button class="gray" onclick="muatStatistik()">Muat Ulang Statistik</button>
+<div id="popularList" class="status">Memuat statistik...</div>
+<p id="statsStatus" class="status"></p>
+</div>
+
 <div class="card">
 <h2>Tambah / Edit Data</h2>
 <label>Jenis Data</label><select id="jenis" onchange="ubahForm();muatData()"><option value="gcam">Aplikasi GCam</option><option value="config">Config XML</option></select>
@@ -56,12 +76,12 @@ button.gray{background:#475569}button.danger{background:#dc2626}.status{font-siz
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
 const firebaseConfig={apiKey:"AIzaSyB5CYRgzqY9ozduh4B25709CIhpcIp4Rgg",authDomain:"gcam-id-igirtv.firebaseapp.com",projectId:"gcam-id-igirtv",storageBucket:"gcam-id-igirtv.firebasestorage.app",messagingSenderId:"1051299375221",appId:"1:1051299375221:web:23c746ee611724cf9fb03c",measurementId:"G-MW1QRX6HPM"};
-firebase.initializeApp(firebaseConfig);
+if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.firestore(),ADMIN_UID="MShiCwciTwgQObJJS365MNErSwW2";
 let sedangEdit=null,koleksiEdit=null;
 const $=id=>document.getElementById(id);
 auth.onAuthStateChanged(async user=>{
- if(user&&user.uid===ADMIN_UID){$("login").style.display="none";$("dashboard").style.display="block";muatData();}
+ if(user&&user.uid===ADMIN_UID){$("login").style.display="none";$("dashboard").style.display="block";muatData();muatStatistik();}
  else{$("login").style.display="block";$("dashboard").style.display="none";if(user){$("pesanLogin").textContent="Akun ini tidak memiliki akses Admin.";await auth.signOut();}}
 });
 function login(){const email=$("email").value.trim(),password=$("password").value;$("pesanLogin").textContent="Sedang masuk...";auth.signInWithEmailAndPassword(email,password).catch(e=>$("pesanLogin").textContent="Login gagal: "+e.message);}
@@ -70,6 +90,34 @@ function ubahForm(){const g=$("jenis").value==="gcam";$("developer").placeholder
 function splitCsv(v){return v.split(",").map(x=>x.trim()).filter(Boolean);}
 function parseHistory(v){return v.split("\n").map(s=>s.trim()).filter(Boolean).map(line=>{const p=line.split("|").map(x=>x.trim());return {versi:p[0]||"",tanggal:p[1]||"",catatan:p.slice(2).join(" | ")||""};});}
 function historyText(arr){return Array.isArray(arr)?arr.map(x=>[x.versi||"",x.tanggal||"",x.catatan||""].join(" | ")).join("\n"):"";}
+async function muatStatistik(){
+ const area=$("popularList");area.textContent="Memuat statistik...";
+ try{
+  const snap=await db.collection("downloadStats").get();
+  let total=0,apk=0,xml=0,rows=[];
+  snap.forEach(doc=>{
+   const d=doc.data(),count=Math.max(0,Number(d.count)||0),type=d.type||"";
+   total+=count;if(type==="gcam")apk+=count;if(type==="config")xml+=count;
+   rows.push({name:d.name||doc.id,count,type});
+  });
+  rows.sort((a,b)=>b.count-a.count);
+  $("totalClicks").textContent=total.toLocaleString("id-ID");
+  $("apkClicks").textContent=apk.toLocaleString("id-ID");
+  $("xmlClicks").textContent=xml.toLocaleString("id-ID");
+  area.innerHTML="";
+  if(!rows.length){area.textContent="Belum ada data klik download.";}
+  else rows.slice(0,10).forEach((r,i)=>{
+   const div=document.createElement("div");div.className="popular";
+   div.textContent=(i+1)+". "+r.name+" — "+r.count.toLocaleString("id-ID")+" klik ("+(r.type==="gcam"?"APK":"Config XML")+")";
+   area.appendChild(div);
+  });
+  $("statsStatus").textContent="Statistik berhasil dimuat.";
+ }catch(e){
+  $("totalClicks").textContent="—";$("apkClicks").textContent="—";$("xmlClicks").textContent="—";
+  area.textContent="Statistik belum dapat dibaca: "+e.message;
+  $("statsStatus").textContent="Pastikan Firestore Rules untuk downloadStats sudah dipasang.";
+ }
+}
 async function simpanData(){
  const jenis=$("jenis").value,nama=$("nama").value.trim(),versi=$("versi").value.trim(),developer=$("developer").value.trim(),deskripsi=$("deskripsi").value.trim(),link=$("link").value.trim(),pesan=$("pesan");
  if(!nama||!link){pesan.textContent="Nama dan link download wajib diisi.";return;}
