@@ -1,0 +1,314 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1769ff">
+<title>Download GCam - GCAM ID</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f3f5ff;
+ color:#20243a;
+}
+header{
+ background:linear-gradient(120deg,#075bea,#8b35ff);
+ color:white;
+ padding:22px 18px;
+}
+.top{
+ max-width:700px;
+ margin:auto;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+.logo{font-size:25px;font-weight:900}
+.logo span{color:#ffe13d}
+.back{
+ color:white;
+ text-decoration:none;
+ background:#ffffff30;
+ padding:10px 14px;
+ border-radius:20px;
+}
+main{
+ max-width:700px;
+ margin:auto;
+ padding:18px;
+}
+.hero{
+ background:linear-gradient(120deg,#1674ff,#a02fff);
+ color:white;
+ padding:24px;
+ border-radius:22px;
+ margin-bottom:20px;
+}
+.hero h2{margin:0 0 10px;font-size:25px}
+.hero p{font-size:14px;line-height:1.6}
+.search{
+ width:100%;
+ border:0;
+ background:white;
+ padding:16px;
+ border-radius:14px;
+ font-size:15px;
+ box-shadow:0 3px 12px #dce2f5;
+ outline:none;
+}
+.filters{
+ display:flex;
+ gap:8px;
+ overflow-x:auto;
+ padding:16px 0;
+}
+.filter{
+ border:0;
+ background:white;
+ color:#555;
+ padding:11px 17px;
+ border-radius:25px;
+ white-space:nowrap;
+}
+.filter.active{
+ background:#1769ff;
+ color:white;
+}
+.card{
+ background:white;
+ border-radius:18px;
+ padding:18px;
+ margin-bottom:14px;
+ box-shadow:0 4px 15px #dce2f5;
+}
+.card-top{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+.app-icon{
+ width:52px;
+ height:52px;
+ border-radius:15px;
+ display:grid;
+ place-items:center;
+ font-size:26px;
+ background:linear-gradient(135deg,#287bff,#a04bff);
+ color:white;
+}
+.version{
+ background:#e8efff;
+ color:#1769ff;
+ padding:7px 11px;
+ border-radius:20px;
+ font-size:11px;
+ font-weight:bold;
+}
+.card h3{margin:15px 0 7px}
+.desc{
+ color:#777;
+ font-size:13px;
+ line-height:1.6;
+}
+.tags{
+ display:flex;
+ flex-wrap:wrap;
+ gap:7px;
+ margin:12px 0;
+}
+.tag{
+ background:#f0f2fa;
+ color:#555;
+ padding:7px 10px;
+ border-radius:8px;
+ font-size:11px;
+}
+.buttons{
+ display:flex;
+ gap:9px;
+ margin-top:15px;
+}
+.btn{
+ flex:1;
+ text-align:center;
+ text-decoration:none;
+ border-radius:12px;
+ padding:13px 8px;
+ font-size:12px;
+ font-weight:bold;
+}
+.download{background:#1769ff;color:white}
+.config{background:#fff0d9;color:#d97706}
+.empty{
+ text-align:center;
+ padding:30px;
+ color:#888;
+ display:none;
+}
+footer{
+ text-align:center;
+ padding:25px;
+ font-size:12px;
+ color:#888;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="top">
+<div class="logo">GCAM <span>ID</span></div>
+<a class="back" href="index.html">← Beranda</a>
+</div>
+</header>
+
+<main>
+
+<section class="hero">
+<h2>Download GCam 📸</h2>
+<p>
+Temukan aplikasi Google Camera dan config XML
+untuk mendapatkan hasil foto terbaik.
+</p>
+</section>
+
+<input
+ class="search"
+ id="search"
+ type="search"
+ placeholder="Cari GCam, versi, atau merek HP..."
+>
+
+<div class="filters">
+<button class="filter active" onclick="filterHP('Semua',this)">Semua</button>
+<button class="filter" onclick="filterHP('Xiaomi',this)">Xiaomi</button>
+<button class="filter" onclick="filterHP('Samsung',this)">Samsung</button>
+<button class="filter" onclick="filterHP('Realme',this)">Realme</button>
+<button class="filter" onclick="filterHP('OPPO',this)">OPPO</button>
+<button class="filter" onclick="filterHP('Vivo',this)">Vivo</button>
+</div>
+
+<h3>Daftar GCam</h3>
+
+<div id="daftar">
+
+<div class="card" data-hp="Xiaomi Realme OPPO Vivo Samsung">
+<div class="card-top">
+<div class="app-icon">📷</div>
+<span class="version">LMC R18</span>
+</div>
+<h3>LMC Camera R18</h3>
+<p class="desc">
+Google Camera modifikasi dengan berbagai pengaturan
+fotografi dan dukungan konfigurasi XML.
+</p>
+<div class="tags">
+<span class="tag">Android</span>
+<span class="tag">XML Support</span>
+<span class="tag">Multi Device</span>
+</div>
+<div class="buttons">
+<a class="btn download" href="#" onclick="alert('Link APK belum ditambahkan');return false">Download APK</a>
+<a class="btn config" href="#" onclick="alert('Link Config belum ditambahkan');return false">Config XML</a>
+</div>
+</div>
+
+<div class="card" data-hp="Xiaomi Samsung Realme">
+<div class="card-top">
+<div class="app-icon">📸</div>
+<span class="version">AGC 9.2</span>
+</div>
+<h3>AGC Camera 9.2</h3>
+<p class="desc">
+Google Camera mod dengan pilihan pengaturan
+kamera dan konfigurasi sesuai perangkat.
+</p>
+<div class="tags">
+<span class="tag">Android</span>
+<span class="tag">XML Support</span>
+</div>
+<div class="buttons">
+<a class="btn download" href="#" onclick="alert('Link APK belum ditambahkan');return false">Download APK</a>
+<a class="btn config" href="#" onclick="alert('Link Config belum ditambahkan');return false">Config XML</a>
+</div>
+</div>
+
+<div class="card" data-hp="Xiaomi OPPO Vivo">
+<div class="card-top">
+<div class="app-icon">🌈</div>
+<span class="version">BSG 8.1</span>
+</div>
+<h3>BSG Camera 8.1</h3>
+<p class="desc">
+GCam dengan fitur fotografi dan dukungan
+pengaturan kamera tambahan.
+</p>
+<div class="tags">
+<span class="tag">Android</span>
+<span class="tag">XML Support</span>
+</div>
+<div class="buttons">
+<a class="btn download" href="#" onclick="alert('Link APK belum ditambahkan');return false">Download APK</a>
+<a class="btn config" href="#" onclick="alert('Link Config belum ditambahkan');return false">Config XML</a>
+</div>
+</div>
+
+</div>
+
+<div class="empty" id="empty">
+Tidak ada GCam yang ditemukan.
+</div>
+
+</main>
+
+<footer>
+GCAM ID © 2026<br>
+Powered by IGir TV
+</footer>
+
+<script>
+let merek='Semua';
+
+function tampilkan(){
+ const q=document.getElementById('search').value.toLowerCase();
+ const cards=document.querySelectorAll('.card');
+ let jumlah=0;
+
+ cards.forEach(card=>{
+  const teks=card.innerText.toLowerCase();
+  const hp=card.dataset.hp.toLowerCase();
+
+  const cocokCari=teks.includes(q);
+  const cocokHP=merek==='Semua'||hp.includes(merek.toLowerCase());
+
+  if(cocokCari&&cocokHP){
+   card.style.display='block';
+   jumlah++;
+  }else{
+   card.style.display='none';
+  }
+ });
+
+ document.getElementById('empty').style.display=
+ jumlah===0?'block':'none';
+}
+
+function filterHP(nama,button){
+ merek=nama;
+ document.querySelectorAll('.filter').forEach(b=>{
+  b.classList.remove('active');
+ });
+ button.classList.add('active');
+ tampilkan();
+}
+
+document.getElementById('search').addEventListener('input',tampilkan);
+</script>
+
+</body>
+</html>
