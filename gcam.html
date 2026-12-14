@@ -120,43 +120,69 @@ function safeUrl(v){try{const u=new URL(String(v||""));return ["http:","https:"]
 function stars(n){n=Math.max(0,Math.min(5,Number(n)||0));return "★".repeat(Math.round(n))+"☆".repeat(5-Math.round(n));}
 function titleOf(d){return d.nama||d.Nama||"Tanpa Nama";}
 function asArray(v){if(Array.isArray(v))return v.filter(Boolean);if(typeof v==="string")return v.split(",").map(x=>x.trim()).filter(Boolean);return [];}
-function showNotice(id,msg){$(id).textContent=msg;}
+function showNotice(id,msg){const el=$(id);if(el)el.textContent=msg;}
 function dateText(ts){try{if(ts&&ts.toDate)return ts.toDate().toLocaleDateString("id-ID");if(ts instanceof Date)return ts.toLocaleDateString("id-ID");return "-";}catch(e){return "-";}}
 
 auth.onAuthStateChanged(async user=>{
  if(user){
-  userAktif=user;$("profileArea").classList.remove("hidden");$("authStatus").textContent="Akun ulasan dan favorit aktif.";
-  await loadProfile();listenMyReviews();listenFavorites();
+  userAktif=user;
+  $("profileArea").classList.remove("hidden");
+  $("authStatus").textContent="Akun ulasan dan favorit aktif.";
+  await loadProfile();
+  listenMyReviews();
+  listenFavorites();
  }else{
-  userAktif=null;favoriteIds=new Set();
+  userAktif=null;
+  favoriteIds=new Set();
   if(unsubscribeFavorites){unsubscribeFavorites();unsubscribeFavorites=null;}
-  $("profileArea").classList.add("hidden");$("authStatus").textContent="Mengaktifkan akun ulasan...";
+  $("profileArea").classList.add("hidden");
+  $("authStatus").textContent="Mengaktifkan akun ulasan...";
   showNotice("favoriteNotice","Mengaktifkan akun favorit...");
-  try{await auth.signInAnonymously();}catch(e){$("authStatus").textContent="Ulasan belum tersedia: "+e.message;showNotice("favoriteNotice","Favorit belum tersedia: "+e.message);}
+  try{await auth.signInAnonymously();}
+  catch(e){
+   $("authStatus").textContent="Ulasan belum tersedia: "+e.message;
+   showNotice("favoriteNotice","Favorit belum tersedia: "+e.message);
+  }
  }
 });
+
 async function loadProfile(){
  if(!userAktif)return;
- try{const snap=await db.collection("profiles").doc(userAktif.uid).get();if(snap.exists)namaProfil=snap.data().displayName||"Pengguna GCAM";$("profileName").value=namaProfil;}
- catch(e){showNotice("profileNotice","Gagal memuat profil: "+e.message);}
+ try{
+  const snap=await db.collection("profiles").doc(userAktif.uid).get();
+  if(snap.exists)namaProfil=snap.data().displayName||"Pengguna GCAM";
+  $("profileName").value=namaProfil;
+ }catch(e){showNotice("profileNotice","Gagal memuat profil: "+e.message);}
 }
 async function saveProfile(){
- if(!userAktif)return;const name=$("profileName").value.trim();
+ if(!userAktif)return;
+ const name=$("profileName").value.trim();
  if(!name||name.length>30){showNotice("profileNotice","Nama harus diisi dan maksimal 30 karakter.");return;}
- try{await db.collection("profiles").doc(userAktif.uid).set({displayName:name,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});namaProfil=name;showNotice("profileNotice","Nama profil berhasil disimpan.");}
- catch(e){showNotice("profileNotice","Gagal menyimpan nama: "+e.message);}
+ try{
+  await db.collection("profiles").doc(userAktif.uid).set({displayName:name,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  namaProfil=name;showNotice("profileNotice","Nama profil berhasil disimpan.");
+ }catch(e){showNotice("profileNotice","Gagal menyimpan nama: "+e.message);}
 }
-function toggleHistory(){$("historyPanel").classList.toggle("hidden");if(!$("historyPanel").classList.contains("hidden"))renderHistory();}
+function toggleHistory(){
+ $("historyPanel").classList.toggle("hidden");
+ if(!$("historyPanel").classList.contains("hidden"))renderHistory();
+}
 function toggleFavorites(){
- favoritesOpen=!favoritesOpen;$("favoritePanel").classList.toggle("hidden",!favoritesOpen);
- $("toggleFavorites").textContent=favoritesOpen?"Tutup Favorit":"Lihat Favorit";if(favoritesOpen)renderFavorites();
+ favoritesOpen=!favoritesOpen;
+ $("favoritePanel").classList.toggle("hidden",!favoritesOpen);
+ $("toggleFavorites").textContent=favoritesOpen?"Tutup Favorit":"Lihat Favorit";
+ if(favoritesOpen)renderFavorites();
 }
 function favoriteDocId(gcamId){return userAktif.uid+"_"+gcamId;}
 function listenFavorites(){
- if(!userAktif)return;if(unsubscribeFavorites)unsubscribeFavorites();showNotice("favoriteNotice","Memuat daftar favorit...");
+ if(!userAktif)return;
+ if(unsubscribeFavorites)unsubscribeFavorites();
+ showNotice("favoriteNotice","Memuat daftar favorit...");
  unsubscribeFavorites=db.collection("favorites").where("uid","==",userAktif.uid).onSnapshot(snapshot=>{
   favoriteIds=new Set(snapshot.docs.map(doc=>doc.data().gcamId).filter(Boolean));
-  showNotice("favoriteNotice",favoriteIds.size+" GCam tersimpan di favorit.");renderCatalog();if(favoritesOpen)renderFavorites();
+  showNotice("favoriteNotice",favoriteIds.size+" GCam tersimpan di favorit.");
+  renderCatalog();
+  if(favoritesOpen)renderFavorites();
  },error=>showNotice("favoriteNotice","Gagal memuat favorit: "+error.message+" (periksa Firestore Rules)."));
 }
 async function toggleFavorite(gcamId){
@@ -169,14 +195,12 @@ async function toggleFavorite(gcamId){
  }catch(e){showNotice("favoriteNotice","Gagal memperbarui favorit: "+e.message);}
 }
 
-
-/* Tahap 9: Statistik total dan riwayat download */
+/* Tahap 9: statistik total dan riwayat setiap klik download */
 async function catatDownload(item,type){
- if(!userAktif)throw new Error("Akun belum siap.");
-
+ if(!userAktif)throw new Error("Akun belum siap untuk mencatat download.");
  const nama=titleOf(item);
 
- // Statistik total Tahap 7
+ // Pertahankan statistik total Tahap 7
  try{
   await db.collection("downloadStats").doc(type+"_"+item.id).set({
    itemId:item.id,
@@ -185,11 +209,9 @@ async function catatDownload(item,type){
    count:firebase.firestore.FieldValue.increment(1),
    updatedAt:firebase.firestore.FieldValue.serverTimestamp()
   },{merge:true});
- }catch(e){
-  console.warn("Statistik total gagal:",e);
- }
+ }catch(e){console.warn("Statistik total gagal disimpan:",e);}
 
- // Riwayat klik Tahap 9
+ // Simpan satu dokumen untuk setiap klik download
  await db.collection("downloadEvents").add({
   uid:userAktif.uid,
   itemId:item.id,
@@ -198,44 +220,41 @@ async function catatDownload(item,type){
   clickedAt:firebase.firestore.FieldValue.serverTimestamp()
  });
 }
-
 async function bukaDownload(item,type){
  const url=safeUrl(type==="gcam"?item.link_apk:item.link_xml);
-
- if(url==="#"){
-  alert("Link download belum tersedia atau tidak valid.");
-  return;
- }
-
+ if(url==="#"){alert("Link download belum tersedia atau tidak valid.");return;}
  try{
   await catatDownload(item,type);
  }catch(e){
-  console.warn("Riwayat download gagal:",e);
+  console.warn("Riwayat download tidak tersimpan:",e);
   showNotice("catalogStatus","Riwayat klik gagal dicatat: "+e.message);
  }
-
  window.location.href=url;
 }
 
- const url=safeUrl(type==="gcam"?item.link_apk:item.link_xml);
- if(url==="#"){alert("Link download belum tersedia atau tidak valid.");return;}
- try{await catatDownload(item,type);}
- catch(e){console.warn("Statistik download tidak tersimpan:",e);showNotice("catalogStatus","Tidak dapat mencatat klik download: "+e.message);}
- window.location.href=url;
-}
 async function muatPopularCatalog(){
  const area=$("popularCatalog");
  try{
   const snap=await db.collection("downloadStats").get();
-  const rows=snap.docs.map(doc=>{const d=doc.data();return {name:d.name||doc.id,count:Number(d.count)||0,type:d.type||""};}).sort((a,b)=>b.count-a.count).slice(0,5);
+  const rows=snap.docs.map(doc=>{
+   const d=doc.data();
+   return {name:d.name||doc.id,count:Number(d.count)||0,type:d.type||""};
+  }).sort((a,b)=>b.count-a.count).slice(0,5);
   area.innerHTML="";
   if(!rows.length){area.textContent="Belum ada klik download. Statistik akan muncul setelah tombol download digunakan.";return;}
-  rows.forEach((r,i)=>{const div=document.createElement("div");div.className="popular-row";div.textContent=(i+1)+". "+r.name+" — "+r.count.toLocaleString("id-ID")+" klik ("+(r.type==="gcam"?"APK":"Config XML")+")";area.appendChild(div);});
+  rows.forEach((r,i)=>{
+   const div=document.createElement("div");
+   div.className="popular-row";
+   div.textContent=(i+1)+". "+r.name+" — "+r.count.toLocaleString("id-ID")+" klik ("+(r.type==="gcam"?"APK":"Config XML")+")";
+   area.appendChild(div);
+  });
  }catch(e){area.textContent="Statistik populer belum tersedia: "+e.message;}
 }
+
 function favoriteCard(item){
  const card=document.createElement("article");card.className="card";
- const reviews=(daftarReview[item.id]||[]).filter(r=>r.hidden!==true),avg=reviews.length?reviews.reduce((a,r)=>a+(Number(r.rating)||0),0)/reviews.length:0;
+ const reviews=(daftarReview[item.id]||[]).filter(r=>r.hidden!==true);
+ const avg=reviews.length?reviews.reduce((a,r)=>a+(Number(r.rating)||0),0)/reviews.length:0;
  card.innerHTML=`<div><span class="pill">APLIKASI GCAM</span>${item.terbaru===true?'<span class="pill latest">★ VERSI TERBARU</span>':""}</div>
  <h3>${esc(titleOf(item))}</h3><div class="meta">Versi: ${esc(item.versi||"-")} · Developer: ${esc(item.developer||"-")}</div>
  <div class="meta"><span class="rating">${stars(avg)}</span> ${avg?avg.toFixed(1):"Belum ada"} · ${reviews.length} ulasan</div>
@@ -243,9 +262,13 @@ function favoriteCard(item){
  <button class="btn" onclick="bukaDownloadById('${esc(item.id)}','gcam')">Download APK</button>`;
  return card;
 }
-function bukaDownloadById(id,type){const item=(type==="gcam"?daftarGcam:daftarConfig).find(x=>x.id===id);if(item)bukaDownload(item,type);}
+function bukaDownloadById(id,type){
+ const item=(type==="gcam"?daftarGcam:daftarConfig).find(x=>x.id===id);
+ if(item)bukaDownload(item,type);
+}
 function renderFavorites(){
- const area=$("favoriteList");area.innerHTML="";const items=daftarGcam.filter(item=>favoriteIds.has(item.id));
+ const area=$("favoriteList");area.innerHTML="";
+ const items=daftarGcam.filter(item=>favoriteIds.has(item.id));
  if(!items.length){area.innerHTML='<div class="panel">Belum ada GCam favorit. Tekan tombol ❤️ pada kartu GCam untuk menyimpannya.</div>';return;}
  items.forEach(item=>area.appendChild(favoriteCard(item)));
 }
@@ -253,21 +276,35 @@ async function loadCatalog(){
  $("catalogStatus").textContent="Memuat katalog...";
  try{
   const [g,c]=await Promise.all([db.collection("gcam").get(),db.collection("config").get()]);
-  daftarGcam=g.docs.map(x=>({...x.data(),id:x.id,_type:"gcam"}));daftarConfig=c.docs.map(x=>({...x.data(),id:x.id,_type:"config"}));
-  const reviewJobs=daftarGcam.map(async item=>{try{const s=await db.collection("reviews").where("gcamId","==",item.id).get();daftarReview[item.id]=s.docs.map(d=>({id:d.id,...d.data()}));}catch(e){daftarReview[item.id]=[];}});
-  await Promise.all(reviewJobs);renderCatalog();$("catalogStatus").textContent="Katalog berhasil dimuat.";if(favoritesOpen)renderFavorites();
+  daftarGcam=g.docs.map(x=>({...x.data(),id:x.id,_type:"gcam"}));
+  daftarConfig=c.docs.map(x=>({...x.data(),id:x.id,_type:"config"}));
+  const reviewJobs=daftarGcam.map(async item=>{
+   try{
+    const s=await db.collection("reviews").where("gcamId","==",item.id).get();
+    daftarReview[item.id]=s.docs.map(d=>({id:d.id,...d.data()}));
+   }catch(e){daftarReview[item.id]=[];}
+  });
+  await Promise.all(reviewJobs);
+  renderCatalog();
+  $("catalogStatus").textContent="Katalog berhasil dimuat.";
+  if(favoritesOpen)renderFavorites();
  }catch(e){$("catalogStatus").textContent="Gagal memuat katalog: "+e.message;}
 }
 function matchesBrand(item,brand){
- if(brand==="all")return true;const vals=[...asArray(item.merek_hp),...asArray(item.kompatibel_hp),item.perangkat||""].join(" ").toLowerCase();return vals.includes(brand.toLowerCase());
+ if(brand==="all")return true;
+ const vals=[...asArray(item.merek_hp),...asArray(item.kompatibel_hp),item.perangkat||""].join(" ").toLowerCase();
+ return vals.includes(brand.toLowerCase());
 }
 function renderCatalog(){
  const q=$("searchInput").value.trim().toLowerCase(),type=$("typeFilter").value,brand=$("brandFilter").value;
  const items=[...daftarGcam,...daftarConfig].filter(x=>{
-  if(type!=="all"&&x._type!==type)return false;if(!matchesBrand(x,brand))return false;
-  const hay=[titleOf(x),x.versi,x.developer,x.perangkat,x.deskripsi,...asArray(x.merek_hp),...asArray(x.kompatibel_hp)].join(" ").toLowerCase();return !q||hay.includes(q);
+  if(type!=="all"&&x._type!==type)return false;
+  if(!matchesBrand(x,brand))return false;
+  const hay=[titleOf(x),x.versi,x.developer,x.perangkat,x.deskripsi,...asArray(x.merek_hp),...asArray(x.kompatibel_hp)].join(" ").toLowerCase();
+  return !q||hay.includes(q);
  });
- const area=$("catalog");area.innerHTML="";if(!items.length){area.innerHTML='<div class="panel">Belum ada data yang cocok dengan pencarian.</div>';return;}
+ const area=$("catalog");area.innerHTML="";
+ if(!items.length){area.innerHTML='<div class="panel">Belum ada data yang cocok dengan pencarian.</div>';return;}
  items.forEach(item=>{
   const isG=item._type==="gcam",reviews=isG?(daftarReview[item.id]||[]).filter(r=>r.hidden!==true):[];
   const avg=reviews.length?reviews.reduce((a,r)=>a+(Number(r.rating)||0),0)/reviews.length:0;
@@ -300,34 +337,58 @@ function reviewSection(gcamId,reviews){
 }
 async function submitReview(gcamId){
  if(!userAktif){showNotice("reviewNotice-"+gcamId,"Akun belum siap. Coba lagi.");return;}
- const rating=Number($("rating-"+gcamId).value),comment=$("comment-"+gcamId).value.trim();if(!comment){showNotice("reviewNotice-"+gcamId,"Tulis ulasan terlebih dahulu.");return;}
- const id=gcamId+"_"+userAktif.uid,data={gcamId,uid:userAktif.uid,rating,comment,displayName:namaProfil,createdAt:firebase.firestore.FieldValue.serverTimestamp()};
- try{const ref=db.collection("reviews").doc(id),old=await ref.get();if(old.exists)await ref.update({rating,comment,displayName:namaProfil});else await ref.set(data);showNotice("reviewNotice-"+gcamId,"Ulasan berhasil disimpan.");await loadReviewsFor(gcamId);}
- catch(e){showNotice("reviewNotice-"+gcamId,"Gagal menyimpan ulasan: "+e.message);}
+ const rating=Number($("rating-"+gcamId).value),comment=$("comment-"+gcamId).value.trim();
+ if(!comment){showNotice("reviewNotice-"+gcamId,"Tulis ulasan terlebih dahulu.");return;}
+ const id=gcamId+"_"+userAktif.uid;
+ const data={gcamId,uid:userAktif.uid,rating,comment,displayName:namaProfil,createdAt:firebase.firestore.FieldValue.serverTimestamp()};
+ try{
+  const ref=db.collection("reviews").doc(id),old=await ref.get();
+  if(old.exists)await ref.update({rating,comment,displayName:namaProfil});
+  else await ref.set(data);
+  showNotice("reviewNotice-"+gcamId,"Ulasan berhasil disimpan.");
+  await loadReviewsFor(gcamId);
+ }catch(e){showNotice("reviewNotice-"+gcamId,"Gagal menyimpan ulasan: "+e.message);}
 }
 async function loadReviewsFor(gcamId){
- try{const s=await db.collection("reviews").where("gcamId","==",gcamId).get();daftarReview[gcamId]=s.docs.map(d=>({id:d.id,...d.data()}));renderCatalog();}
- catch(e){console.error(e);}
+ try{
+  const s=await db.collection("reviews").where("gcamId","==",gcamId).get();
+  daftarReview[gcamId]=s.docs.map(d=>({id:d.id,...d.data()}));
+  renderCatalog();
+ }catch(e){console.error(e);}
 }
 function listenMyReviews(){
- if(!userAktif)return;if(unsubscribeMine)unsubscribeMine();
+ if(!userAktif)return;
+ if(unsubscribeMine)unsubscribeMine();
  unsubscribeMine=db.collection("reviews").where("uid","==",userAktif.uid).onSnapshot(snap=>{
   snap.docChanges().forEach(change=>{
-   if(change.type==="modified"){const r=change.doc.data(),old=replyCache[change.doc.id];if(r.adminReply&&r.adminReply!==old)showNotice("profileNotice","Admin membalas salah satu ulasan Anda.");replyCache[change.doc.id]=r.adminReply||"";}
-   else if(change.type==="added"){const r=change.doc.data();replyCache[change.doc.id]=r.adminReply||"";}
+   if(change.type==="modified"){
+    const r=change.doc.data(),old=replyCache[change.doc.id];
+    if(r.adminReply&&r.adminReply!==old)showNotice("profileNotice","Admin membalas salah satu ulasan Anda.");
+    replyCache[change.doc.id]=r.adminReply||"";
+   }else if(change.type==="added"){
+    const r=change.doc.data();replyCache[change.doc.id]=r.adminReply||"";
+   }
   });
-  renderHistory();snap.docs.forEach(d=>{const r=d.data();if(r.gcamId)loadReviewsFor(r.gcamId);});
- });
+  renderHistory();
+  snap.docs.forEach(d=>{const r=d.data();if(r.gcamId)loadReviewsFor(r.gcamId);});
+ },error=>showNotice("profileNotice","Gagal memantau ulasan: "+error.message));
 }
 async function renderHistory(){
- if(!userAktif)return;const area=$("historyList");area.textContent="Memuat riwayat...";
+ if(!userAktif)return;
+ const area=$("historyList");area.textContent="Memuat riwayat...";
  try{
-  const s=await db.collection("reviews").where("uid","==",userAktif.uid).get();if(s.empty){area.textContent="Anda belum membuat ulasan.";return;}area.innerHTML="";
-  s.forEach(doc=>{const r=doc.data(),g=daftarGcam.find(x=>x.id===r.gcamId),box=document.createElement("div");box.className="review";
-   box.innerHTML='<b>'+esc(g?titleOf(g):"GCam")+'</b> <span class="rating">'+stars(r.rating)+'</span><p>'+esc(r.comment||"")+'</p><small>'+dateText(r.createdAt)+'</small>'+(r.hidden===true?'<p class="meta">Ulasan ini sedang disembunyikan dari publik.</p>':"")+(r.adminReply?'<div class="reply"><b>Balasan admin</b><br>'+esc(r.adminReply)+'</div>':"");area.appendChild(box);
+  const s=await db.collection("reviews").where("uid","==",userAktif.uid).get();
+  if(s.empty){area.textContent="Anda belum membuat ulasan.";return;}
+  area.innerHTML="";
+  s.forEach(doc=>{
+   const r=doc.data(),g=daftarGcam.find(x=>x.id===r.gcamId),box=document.createElement("div");
+   box.className="review";
+   box.innerHTML='<b>'+esc(g?titleOf(g):"GCam")+'</b> <span class="rating">'+stars(r.rating)+'</span><p>'+esc(r.comment||"")+'</p><small>'+dateText(r.createdAt)+'</small>'+(r.hidden===true?'<p class="meta">Ulasan ini sedang disembunyikan dari publik.</p>':"")+(r.adminReply?'<div class="reply"><b>Balasan admin</b><br>'+esc(r.adminReply)+'</div>':"");
+   area.appendChild(box);
   });
  }catch(e){area.textContent="Gagal memuat riwayat: "+e.message;}
 }
+
 loadCatalog();
 muatPopularCatalog();
 </script>
