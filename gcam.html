@@ -1,9 +1,8 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1769ff">
 <title>Download GCam - GCAM ID</title>
 
@@ -64,7 +63,7 @@ main{
  display:flex;
  gap:8px;
  overflow-x:auto;
- padding:16px 0;
+ padding:15px 0;
 }
 .filter{
  border:0;
@@ -77,6 +76,9 @@ main{
 .filter.active{
  background:#1769ff;
  color:white;
+}
+.section-title{
+ margin:22px 0 13px;
 }
 .card{
  background:white;
@@ -113,6 +115,7 @@ main{
  color:#777;
  font-size:13px;
  line-height:1.6;
+ overflow-wrap:anywhere;
 }
 .tags{
  display:flex;
@@ -143,11 +146,18 @@ main{
 }
 .download{background:#1769ff;color:white}
 .config{background:#fff0d9;color:#d97706}
-.empty{
+.disabled{
+ background:#e5e7eb;
+ color:#777;
+ pointer-events:none;
+}
+.message{
  text-align:center;
- padding:30px;
+ padding:25px;
  color:#888;
- display:none;
+ background:white;
+ border-radius:15px;
+ margin:12px 0;
 }
 footer{
  text-align:center;
@@ -172,7 +182,7 @@ footer{
 <section class="hero">
 <h2>Download GCam 📸</h2>
 <p>
-Temukan aplikasi Google Camera dan config XML
+Temukan aplikasi Google Camera dan Config XML
 untuk mendapatkan hasil foto terbaik.
 </p>
 </section>
@@ -181,87 +191,26 @@ untuk mendapatkan hasil foto terbaik.
  class="search"
  id="search"
  type="search"
- placeholder="Cari GCam, versi, atau merek HP..."
+ placeholder="Cari GCam, versi, developer, atau HP..."
 >
 
-<div class="filters">
-<button class="filter active" onclick="filterHP('Semua',this)">Semua</button>
-<button class="filter" onclick="filterHP('Xiaomi',this)">Xiaomi</button>
-<button class="filter" onclick="filterHP('Samsung',this)">Samsung</button>
-<button class="filter" onclick="filterHP('Realme',this)">Realme</button>
-<button class="filter" onclick="filterHP('OPPO',this)">OPPO</button>
-<button class="filter" onclick="filterHP('Vivo',this)">Vivo</button>
+<div class="filters" id="filters">
+<button class="filter active" data-filter="Semua">Semua</button>
+<button class="filter" data-filter="Xiaomi">Xiaomi</button>
+<button class="filter" data-filter="Samsung">Samsung</button>
+<button class="filter" data-filter="Realme">Realme</button>
+<button class="filter" data-filter="OPPO">OPPO</button>
+<button class="filter" data-filter="Vivo">Vivo</button>
 </div>
 
-<h3>Daftar GCam</h3>
-
-<div id="daftar">
-
-<div class="card" data-hp="Xiaomi Realme OPPO Vivo Samsung">
-<div class="card-top">
-<div class="app-icon">📷</div>
-<span class="version">LMC R18</span>
-</div>
-<h3>LMC Camera R18</h3>
-<p class="desc">
-Google Camera modifikasi dengan berbagai pengaturan
-fotografi dan dukungan konfigurasi XML.
-</p>
-<div class="tags">
-<span class="tag">Android</span>
-<span class="tag">XML Support</span>
-<span class="tag">Multi Device</span>
-</div>
-<div class="buttons">
-<a class="btn download" href="#" onclick="alert('Link APK belum ditambahkan');return false">Download APK</a>
-<a class="btn config" href="#" onclick="alert('Link Config belum ditambahkan');return false">Config XML</a>
-</div>
+<h3 class="section-title">📷 Aplikasi GCam</h3>
+<div id="daftarGcam">
+ <div class="message">Menghubungkan ke database...</div>
 </div>
 
-<div class="card" data-hp="Xiaomi Samsung Realme">
-<div class="card-top">
-<div class="app-icon">📸</div>
-<span class="version">AGC 9.2</span>
-</div>
-<h3>AGC Camera 9.2</h3>
-<p class="desc">
-Google Camera mod dengan pilihan pengaturan
-kamera dan konfigurasi sesuai perangkat.
-</p>
-<div class="tags">
-<span class="tag">Android</span>
-<span class="tag">XML Support</span>
-</div>
-<div class="buttons">
-<a class="btn download" href="#" onclick="alert('Link APK belum ditambahkan');return false">Download APK</a>
-<a class="btn config" href="#" onclick="alert('Link Config belum ditambahkan');return false">Config XML</a>
-</div>
-</div>
-
-<div class="card" data-hp="Xiaomi OPPO Vivo">
-<div class="card-top">
-<div class="app-icon">🌈</div>
-<span class="version">BSG 8.1</span>
-</div>
-<h3>BSG Camera 8.1</h3>
-<p class="desc">
-GCam dengan fitur fotografi dan dukungan
-pengaturan kamera tambahan.
-</p>
-<div class="tags">
-<span class="tag">Android</span>
-<span class="tag">XML Support</span>
-</div>
-<div class="buttons">
-<a class="btn download" href="#" onclick="alert('Link APK belum ditambahkan');return false">Download APK</a>
-<a class="btn config" href="#" onclick="alert('Link Config belum ditambahkan');return false">Config XML</a>
-</div>
-</div>
-
-</div>
-
-<div class="empty" id="empty">
-Tidak ada GCam yang ditemukan.
+<h3 class="section-title">⚙️ Config XML</h3>
+<div id="daftarConfig">
+ <div class="message">Memuat Config XML...</div>
 </div>
 
 </main>
@@ -271,43 +220,209 @@ GCAM ID © 2026<br>
 Powered by IGir TV
 </footer>
 
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
 <script>
-let merek='Semua';
+const firebaseConfig = {
+ apiKey: "AIzaSyB5CYRgzqY9ozduh4B25709CIhpcIp4Rgg",
+ authDomain: "gcam-id-igirtv.firebaseapp.com",
+ projectId: "gcam-id-igirtv",
+ storageBucket: "gcam-id-igirtv.firebasestorage.app",
+ messagingSenderId: "1051299375221",
+ appId: "1:1051299375221:web:23c746ee611724cf9fb03c",
+ measurementId: "G-MW1QRX6HPM"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+let dataGcam = [];
+let dataConfig = [];
+let merekAktif = "Semua";
+
+function buatElemen(tag,teks,kelas){
+ const el=document.createElement(tag);
+ if(teks!==undefined) el.textContent=teks;
+ if(kelas) el.className=kelas;
+ return el;
+}
+
+function buatTombolLink(teks,link,kelas){
+ if(!link || !/^https?:\/\//i.test(link)){
+  return buatElemen("span",teks,"btn disabled");
+ }
+
+ const a=buatElemen("a",teks,"btn "+kelas);
+ a.href=link;
+ a.target="_blank";
+ a.rel="noopener noreferrer";
+ return a;
+}
+
+function buatKartu(data,jenis){
+ const item=buatElemen("article",undefined,"card");
+
+ const top=buatElemen("div",undefined,"card-top");
+ top.appendChild(buatElemen("div","📷","app-icon"));
+
+ const versi=jenis==="gcam"
+  ? data.versi
+  : data.versi_gcam || data.versi;
+
+ top.appendChild(
+  buatElemen("span",versi || "GCam","version")
+ );
+
+ item.appendChild(top);
+
+ item.appendChild(
+  buatElemen("h3",data.nama || "Tanpa nama")
+ );
+
+ item.appendChild(
+  buatElemen("p",data.deskripsi || "Belum ada deskripsi.","desc")
+ );
+
+ const tags=buatElemen("div",undefined,"tags");
+
+ if(jenis==="gcam"){
+  tags.appendChild(buatElemen("span",data.developer || "Developer tidak diketahui","tag"));
+  tags.appendChild(buatElemen("span","Aplikasi GCam","tag"));
+ }else{
+  tags.appendChild(buatElemen("span",data.perangkat || "Perangkat umum","tag"));
+  tags.appendChild(buatElemen("span","Config XML","tag"));
+ }
+
+ item.appendChild(tags);
+
+ const buttons=buatElemen("div",undefined,"buttons");
+
+ if(jenis==="gcam"){
+  buttons.appendChild(
+   buatTombolLink("Download APK",data.link_apk,"download")
+  );
+ }else{
+  buttons.appendChild(
+   buatTombolLink("Download Config",data.link_xml,"config")
+  );
+ }
+
+ item.appendChild(buttons);
+ return item;
+}
+
+function cocokMerek(data,jenis){
+ if(merekAktif==="Semua") return true;
+
+ const teks=jenis==="gcam"
+  ? (data.developer || "")
+  : (data.perangkat || "");
+
+ return teks.toLowerCase().includes(merekAktif.toLowerCase());
+}
+
+function cocokCari(data,jenis,q){
+ const teks=[
+  data.nama,
+  data.versi,
+  data.versi_gcam,
+  data.developer,
+  data.perangkat,
+  data.deskripsi
+ ].join(" ").toLowerCase();
+
+ return teks.includes(q);
+}
 
 function tampilkan(){
- const q=document.getElementById('search').value.toLowerCase();
- const cards=document.querySelectorAll('.card');
- let jumlah=0;
+ const q=document.getElementById("search").value.toLowerCase();
 
- cards.forEach(card=>{
-  const teks=card.innerText.toLowerCase();
-  const hp=card.dataset.hp.toLowerCase();
+ const areaGcam=document.getElementById("daftarGcam");
+ const areaConfig=document.getElementById("daftarConfig");
 
-  const cocokCari=teks.includes(q);
-  const cocokHP=merek==='Semua'||hp.includes(merek.toLowerCase());
+ areaGcam.innerHTML="";
+ areaConfig.innerHTML="";
 
-  if(cocokCari&&cocokHP){
-   card.style.display='block';
-   jumlah++;
-  }else{
-   card.style.display='none';
-  }
- });
+ const hasilGcam=dataGcam.filter(d=>
+  cocokMerek(d,"gcam") && cocokCari(d,"gcam",q)
+ );
 
- document.getElementById('empty').style.display=
- jumlah===0?'block':'none';
+ const hasilConfig=dataConfig.filter(d=>
+  cocokMerek(d,"config") && cocokCari(d,"config",q)
+ );
+
+ if(hasilGcam.length===0){
+  areaGcam.appendChild(
+   buatElemen("div","Belum ada aplikasi GCam yang cocok.","message")
+  );
+ }else{
+  hasilGcam.forEach(d=>{
+   areaGcam.appendChild(buatKartu(d,"gcam"));
+  });
+ }
+
+ if(hasilConfig.length===0){
+  areaConfig.appendChild(
+   buatElemen("div","Belum ada Config XML yang cocok.","message")
+  );
+ }else{
+  hasilConfig.forEach(d=>{
+   areaConfig.appendChild(buatKartu(d,"config"));
+  });
+ }
 }
 
-function filterHP(nama,button){
- merek=nama;
- document.querySelectorAll('.filter').forEach(b=>{
-  b.classList.remove('active');
- });
- button.classList.add('active');
- tampilkan();
+async function muatSemuaData(){
+ const areaGcam=document.getElementById("daftarGcam");
+ const areaConfig=document.getElementById("daftarConfig");
+
+ areaGcam.innerHTML='<div class="message">Memuat aplikasi GCam...</div>';
+ areaConfig.innerHTML='<div class="message">Memuat Config XML...</div>';
+
+ try{
+  const [hasilGcam,hasilConfig]=await Promise.all([
+   db.collection("gcam").get(),
+   db.collection("config").get()
+  ]);
+
+  dataGcam=hasilGcam.docs.map(doc=>({
+   id:doc.id,
+   ...doc.data()
+  }));
+
+  dataConfig=hasilConfig.docs.map(doc=>({
+   id:doc.id,
+   ...doc.data()
+  }));
+
+  tampilkan();
+
+ }catch(error){
+  areaGcam.textContent="Gagal memuat GCam: "+error.message;
+  areaConfig.textContent="Gagal memuat Config: "+error.message;
+ }
 }
 
-document.getElementById('search').addEventListener('input',tampilkan);
+document.getElementById("search")
+ .addEventListener("input",tampilkan);
+
+document.getElementById("filters")
+ .addEventListener("click",event=>{
+  const button=event.target.closest("button[data-filter]");
+  if(!button) return;
+
+  merekAktif=button.dataset.filter;
+
+  document.querySelectorAll(".filter").forEach(b=>{
+   b.classList.remove("active");
+  });
+
+  button.classList.add("active");
+  tampilkan();
+ });
+
+muatSemuaData();
 </script>
 
 </body>
