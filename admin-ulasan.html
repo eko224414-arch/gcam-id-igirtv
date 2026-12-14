@@ -1,0 +1,238 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1769ff">
+<title>Admin Ulasan - GCAM ID</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5ff;font-family:Arial,sans-serif;color:#20243a}
+header{background:linear-gradient(120deg,#075bea,#873cff);color:white;padding:22px}
+.top{max-width:750px;margin:auto;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:23px;font-weight:900}
+.logo span{color:#ffe13d}
+a{color:inherit}
+main{max-width:750px;margin:auto;padding:18px}
+.card{background:white;padding:18px;border-radius:16px;margin:13px 0;box-shadow:0 3px 12px #dce2f5}
+h2{font-size:19px;margin-top:0}
+input{width:100%;padding:13px;border:1px solid #ddd;border-radius:10px;margin:7px 0}
+button{border:0;padding:12px 17px;border-radius:10px;background:#1769ff;color:white;font-weight:bold}
+button:disabled{opacity:.5}
+.danger{background:#dc3545}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:#edf2ff;padding:18px;border-radius:13px}
+.stat strong{font-size:25px;display:block;color:#1769ff}
+.review{background:#f7f8fc;padding:15px;border-radius:12px;margin:12px 0}
+.stars{color:#e5a000;font-size:19px}
+.meta{font-size:12px;color:#777;margin-top:7px}
+.comment{font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.message{text-align:center;padding:20px;color:#777}
+.hidden{display:none}
+footer{text-align:center;padding:25px;color:#888;font-size:12px}
+</style>
+</head>
+<body>
+
+<header>
+<div class="top">
+<div class="logo">GCAM <span>ID</span> ADMIN</div>
+<a href="index.html">Beranda</a>
+</div>
+</header>
+
+<main>
+
+<section class="card" id="loginBox">
+<h2>🔐 Login Admin</h2>
+<p>Masuk menggunakan akun admin GCAM ID.</p>
+<input id="email" type="email" placeholder="Email admin">
+<input id="password" type="password" placeholder="Password">
+<button id="loginBtn">Login Admin</button>
+<p id="loginStatus" class="meta"></p>
+</section>
+
+<section id="dashboard" class="hidden">
+
+<div class="card">
+<h2>📊 Dashboard Ulasan</h2>
+<div class="stats">
+<div class="stat">
+<strong id="totalReview">0</strong>
+<small>Total Ulasan</small>
+</div>
+<div class="stat">
+<strong id="averageRating">0.0</strong>
+<small>Rata-rata Rating</small>
+</div>
+</div>
+<button id="refreshBtn" style="margin-top:15px">↻ Muat Ulang</button>
+<button id="logoutBtn" style="background:#596579;margin-top:15px">Keluar</button>
+</div>
+
+<div class="card">
+<h2>📝 Semua Ulasan</h2>
+<div id="reviewList">
+<div class="message">Memuat ulasan...</div>
+</div>
+</div>
+
+</section>
+
+</main>
+
+<footer>GCAM ID © 2026 · Admin IGir TV</footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+ apiKey: "AIzaSyB5CYRgzqY9ozduh4B25709CIhpcIp4Rgg",
+ authDomain: "gcam-id-igirtv.firebaseapp.com",
+ projectId: "gcam-id-igirtv",
+ storageBucket: "gcam-id-igirtv.firebasestorage.app",
+ messagingSenderId: "1051299375221",
+ appId: "1:1051299375221:web:23c746ee611724cf9fb03c",
+ measurementId: "G-MW1QRX6HPM"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();
+const db=firebase.firestore();
+
+const ADMIN_UID="MShiCwciTwgQObJJS365MNErSwW2";
+
+const loginBox=document.getElementById("loginBox");
+const dashboard=document.getElementById("dashboard");
+const loginStatus=document.getElementById("loginStatus");
+const reviewList=document.getElementById("reviewList");
+
+function elemen(tag,text,kelas){
+ const e=document.createElement(tag);
+ if(text!==undefined)e.textContent=text;
+ if(kelas)e.className=kelas;
+ return e;
+}
+
+function tanggal(value){
+ if(!value || !value.toDate)return "Tanggal tidak tersedia";
+ return value.toDate().toLocaleString("id-ID");
+}
+
+async function muatUlasan(){
+ reviewList.innerHTML='<div class="message">Memuat ulasan...</div>';
+
+ try{
+  const hasil=await db.collection("reviews").get();
+  const gcamSnap=await db.collection("gcam").get();
+
+  const namaGcam={};
+  gcamSnap.docs.forEach(doc=>{
+   const d=doc.data();
+   namaGcam[doc.id]=d.nama || doc.id;
+  });
+
+  const reviews=hasil.docs.map(doc=>({
+   id:doc.id,...doc.data()
+  }));
+
+  reviews.sort((a,b)=>{
+   const ta=a.createdAt?.toMillis?.() || 0;
+   const tb=b.createdAt?.toMillis?.() || 0;
+   return tb-ta;
+  });
+
+  document.getElementById("totalReview").textContent=reviews.length;
+
+  const total=reviews.reduce((sum,r)=>sum+(Number(r.rating)||0),0);
+  const avg=reviews.length?(total/reviews.length).toFixed(1):"0.0";
+  document.getElementById("averageRating").textContent=avg;
+
+  reviewList.innerHTML="";
+
+  if(!reviews.length){
+   reviewList.appendChild(elemen("div","Belum ada ulasan.","message"));
+   return;
+  }
+
+  reviews.forEach(r=>{
+   const box=elemen("div",undefined,"review");
+
+   box.appendChild(elemen("strong",namaGcam[r.gcamId] || r.gcamId || "GCam tidak diketahui"));
+   box.appendChild(elemen("div","★".repeat(Math.max(0,Math.min(5,Number(r.rating)||0)))+"☆".repeat(5-Math.max(0,Math.min(5,Number(r.rating)||0))),"stars"));
+   box.appendChild(elemen("p",r.comment || "Tanpa komentar","comment"));
+   box.appendChild(elemen("div","UID: "+(r.uid || "-"),"meta"));
+   box.appendChild(elemen("div",tanggal(r.createdAt),"meta"));
+
+   const del=elemen("button","Hapus Ulasan","danger");
+   del.style.marginTop="12px";
+
+   del.addEventListener("click",async()=>{
+    if(!confirm("Yakin ingin menghapus ulasan ini?"))return;
+    del.disabled=true;
+    try{
+     await db.collection("reviews").doc(r.id).delete();
+     await muatUlasan();
+    }catch(error){
+     alert("Gagal menghapus: "+error.message);
+     del.disabled=false;
+    }
+   });
+
+   box.appendChild(del);
+   reviewList.appendChild(box);
+  });
+
+ }catch(error){
+  reviewList.textContent="Gagal memuat ulasan: "+error.message;
+ }
+}
+
+async function periksaAdmin(user){
+ if(user && user.uid===ADMIN_UID){
+  loginBox.classList.add("hidden");
+  dashboard.classList.remove("hidden");
+  await muatUlasan();
+ }else{
+  dashboard.classList.add("hidden");
+  loginBox.classList.remove("hidden");
+  if(user){
+   loginStatus.textContent="Akun ini bukan akun admin.";
+   await auth.signOut();
+  }
+ }
+}
+
+document.getElementById("loginBtn").onclick=async()=>{
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ if(!email || !password){
+  loginStatus.textContent="Masukkan email dan password.";
+  return;
+ }
+
+ const btn=document.getElementById("loginBtn");
+ btn.disabled=true;
+ loginStatus.textContent="Memeriksa akun...";
+
+ try{
+  await auth.signInWithEmailAndPassword(email,password);
+ }catch(error){
+  loginStatus.textContent="Login gagal: "+error.message;
+ }finally{
+  btn.disabled=false;
+ }
+};
+
+document.getElementById("logoutBtn").onclick=()=>auth.signOut();
+document.getElementById("refreshBtn").onclick=muatUlasan;
+
+auth.onAuthStateChanged(user=>{
+ periksaAdmin(user);
+});
+</script>
+</body>
+</html>
