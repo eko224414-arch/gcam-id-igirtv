@@ -216,19 +216,19 @@ const firebaseConfig = {
 
 firebase.initializeApp(firebaseConfig);
 
-const db = firebase.firestore();
-const auth = firebase.auth();
+const db=firebase.firestore();
+const auth=firebase.auth();
 
-let dataGcam = [];
-let dataConfig = [];
-let merekAktif = "Semua";
-let userAktif = null;
-let daftarReview = {};
+let dataGcam=[];
+let dataConfig=[];
+let merekAktif="Semua";
+let userAktif=null;
+let daftarReview={};
 
 function buatElemen(tag,teks,kelas){
  const el=document.createElement(tag);
- if(teks!==undefined) el.textContent=teks;
- if(kelas) el.className=kelas;
+ if(teks!==undefined)el.textContent=teks;
+ if(kelas)el.className=kelas;
  return el;
 }
 
@@ -244,20 +244,23 @@ function buatTombolLink(teks,link,kelas){
 }
 
 function formatTanggal(timestamp){
- if(!timestamp || !timestamp.toDate) return "";
+ if(!timestamp || !timestamp.toDate)return "";
  return timestamp.toDate().toLocaleDateString("id-ID",{
   day:"numeric",month:"short",year:"numeric"
  });
 }
 
 async function ambilReview(gcamId){
- if(daftarReview[gcamId]) return daftarReview[gcamId];
+ if(Object.prototype.hasOwnProperty.call(daftarReview,gcamId)){
+  return daftarReview[gcamId];
+ }
 
  const hasil=await db.collection("reviews")
   .where("gcamId","==",gcamId).get();
 
  const reviews=hasil.docs.map(doc=>({
-  id:doc.id,...doc.data()
+  id:doc.id,
+  ...doc.data()
  }));
 
  reviews.sort((a,b)=>{
@@ -272,8 +275,10 @@ async function ambilReview(gcamId){
 
 function buatBagianReview(data){
  const box=buatElemen("section",undefined,"review-box");
- const judul=buatElemen("div","⭐ Rating dan Ulasan","review-heading");
- box.appendChild(judul);
+
+ box.appendChild(
+  buatElemen("div","⭐ Rating dan Ulasan","review-heading")
+ );
 
  const rata=buatElemen("div","Memuat rating...","average");
  box.appendChild(rata);
@@ -290,8 +295,7 @@ function buatBagianReview(data){
  formTitle.style.fontSize="13px";
  form.appendChild(formTitle);
 
- const labelRating=buatElemen("label","Pilih rating");
- form.appendChild(labelRating);
+ form.appendChild(buatElemen("label","Pilih rating"));
 
  const select=document.createElement("select");
  select.innerHTML=
@@ -300,76 +304,104 @@ function buatBagianReview(data){
   '<option value="3">★★★ - Cukup</option>'+
   '<option value="2">★★ - Kurang</option>'+
   '<option value="1">★ - Buruk</option>';
+
  form.appendChild(select);
 
- const labelComment=buatElemen("label","Tulis ulasan");
- form.appendChild(labelComment);
+ form.appendChild(buatElemen("label","Tulis ulasan"));
 
  const textarea=document.createElement("textarea");
  textarea.maxLength=500;
  textarea.placeholder="Bagaimana pengalaman kamu menggunakan GCam ini?";
  form.appendChild(textarea);
 
- const note=buatElemen(
+ form.appendChild(buatElemen(
   "p",
   "Ulasan minimal 5 dan maksimal 500 karakter. Satu akun memiliki satu ulasan per GCam.",
   "review-note"
- );
- form.appendChild(note);
+ ));
 
  const tombol=buatElemen("button","Kirim Ulasan","submit-review");
  tombol.type="button";
  form.appendChild(tombol);
-
  box.appendChild(form);
 
  async function perbaruiReview(){
   try{
-   const reviews=await ambilReview(data.id);
+   // Ambil semua ulasan untuk mengenali ulasan milik pengguna.
+   const semuaReviews=await ambilReview(data.id);
+
+   // Pengunjung hanya melihat ulasan yang tidak disembunyikan.
+   const reviews=semuaReviews.filter(r=>r.hidden!==true);
+
    const total=reviews.length;
-   const jumlah=reviews.reduce((sum,r)=>sum+(Number(r.rating)||0),0);
-   const avg=total ? (jumlah/total).toFixed(1) : "0.0";
+   const jumlah=reviews.reduce(
+    (sum,r)=>sum+(Number(r.rating)||0),0
+   );
+
+   const avg=total?(jumlah/total).toFixed(1):"0.0";
 
    rata.textContent=total
-    ? "⭐ "+avg+"/5 · "+total+" ulasan"
-    : "Belum ada rating";
+    ?"⭐ "+avg+"/5 · "+total+" ulasan"
+    :"Belum ada rating";
 
    list.innerHTML="";
 
    if(!total){
-    list.appendChild(
-     buatElemen("p","Belum ada ulasan. Jadilah yang pertama!","review-status")
-    );
+    list.appendChild(buatElemen(
+     "p",
+     "Belum ada ulasan. Jadilah yang pertama!",
+     "review-status"
+    ));
    }
 
    reviews.forEach(r=>{
     const entry=buatElemen("div",undefined,"review-entry");
-    const stars=buatElemen(
-     "div","★".repeat(Number(r.rating)||0)+"☆".repeat(5-(Number(r.rating)||0)),
+
+    const rating=Math.max(
+     0,Math.min(5,Number(r.rating)||0)
+    );
+
+    entry.appendChild(buatElemen(
+     "div",
+     "★".repeat(rating)+"☆".repeat(5-rating),
      "review-stars"
-    );
-    entry.appendChild(stars);
-    entry.appendChild(
-     buatElemen("div",r.comment || "Tanpa komentar","review-comment")
-    );
-    entry.appendChild(
-     buatElemen("div",formatTanggal(r.createdAt),"review-date")
-    );
+    ));
+
+    entry.appendChild(buatElemen(
+     "div",
+     r.comment||"Tanpa komentar",
+     "review-comment"
+    ));
+
+    entry.appendChild(buatElemen(
+     "div",
+     formatTanggal(r.createdAt),
+     "review-date"
+    ));
+
     list.appendChild(entry);
    });
 
-   const milikSaya=reviews.find(r=>r.uid===userAktif?.uid);
+   // Ulasan milik pengguna tetap dikenali meski disembunyikan.
+   const milikSaya=semuaReviews.find(
+    r=>r.uid===userAktif?.uid
+   );
 
    if(milikSaya){
     select.value=String(milikSaya.rating);
-    textarea.value=milikSaya.comment || "";
+    textarea.value=milikSaya.comment||"";
     tombol.textContent="Perbarui Ulasan";
-    status.textContent="Kamu sudah memberikan ulasan. Kamu bisa memperbaruinya.";
+
+    status.textContent=milikSaya.hidden===true
+     ?"Ulasan kamu sedang disembunyikan oleh admin."
+     :"Kamu sudah memberikan ulasan. Kamu bisa memperbaruinya.";
    }else{
     tombol.textContent="Kirim Ulasan";
     status.textContent="Kamu belum memberikan ulasan untuk GCam ini.";
    }
+
   }catch(error){
+   console.error(error);
    rata.textContent="Rating belum bisa dimuat.";
    status.textContent="Terjadi kesalahan saat memuat ulasan.";
   }
@@ -410,7 +442,7 @@ function buatBagianReview(data){
    };
 
    if(lama.exists){
-    isi.createdAt=lama.data().createdAt;
+    // Pertahankan status moderasi yang sudah ditetapkan admin.
     await ref.update({
      rating:rating,
      comment:comment
@@ -421,8 +453,10 @@ function buatBagianReview(data){
    }
 
    delete daftarReview[data.id];
+
    textarea.value="";
    await perbaruiReview();
+
    alert("Ulasan berhasil disimpan!");
 
   }catch(error){
@@ -444,32 +478,34 @@ function buatKartu(data,jenis){
  top.appendChild(buatElemen("div","📷","app-icon"));
 
  const versi=jenis==="gcam"
-  ? data.versi
-  : data.versi_gcam || data.versi;
+  ?data.versi
+  :data.versi_gcam||data.versi;
 
- top.appendChild(
-  buatElemen("span",versi || "GCam","version")
- );
+ top.appendChild(buatElemen(
+  "span",versi||"GCam","version"
+ ));
 
  item.appendChild(top);
- item.appendChild(
-  buatElemen("h3",data.nama || "Tanpa nama")
- );
- item.appendChild(
-  buatElemen("p",data.deskripsi || "Belum ada deskripsi.","desc")
- );
+
+ item.appendChild(buatElemen(
+  "h3",data.nama||"Tanpa nama"
+ ));
+
+ item.appendChild(buatElemen(
+  "p",data.deskripsi||"Belum ada deskripsi.","desc"
+ ));
 
  const tags=buatElemen("div",undefined,"tags");
 
  if(jenis==="gcam"){
-  tags.appendChild(
-   buatElemen("span",data.developer || "Developer tidak diketahui","tag")
-  );
+  tags.appendChild(buatElemen(
+   "span",data.developer||"Developer tidak diketahui","tag"
+  ));
   tags.appendChild(buatElemen("span","Aplikasi GCam","tag"));
  }else{
-  tags.appendChild(
-   buatElemen("span",data.perangkat || "Perangkat umum","tag")
-  );
+  tags.appendChild(buatElemen(
+   "span",data.perangkat||"Perangkat umum","tag"
+  ));
   tags.appendChild(buatElemen("span","Config XML","tag"));
  }
 
@@ -478,13 +514,13 @@ function buatKartu(data,jenis){
  const buttons=buatElemen("div",undefined,"buttons");
 
  if(jenis==="gcam"){
-  buttons.appendChild(
-   buatTombolLink("Download APK",data.link_apk,"download")
-  );
+  buttons.appendChild(buatTombolLink(
+   "Download APK",data.link_apk,"download"
+  ));
  }else{
-  buttons.appendChild(
-   buatTombolLink("Download Config",data.link_xml,"config")
-  );
+  buttons.appendChild(buatTombolLink(
+   "Download Config",data.link_xml,"config"
+  ));
  }
 
  item.appendChild(buttons);
@@ -497,11 +533,11 @@ function buatKartu(data,jenis){
 }
 
 function cocokMerek(data,jenis){
- if(merekAktif==="Semua") return true;
+ if(merekAktif==="Semua")return true;
 
  const teks=jenis==="gcam"
-  ? (data.developer || "")
-  : (data.perangkat || "");
+  ?(data.developer||"")
+  :(data.perangkat||"");
 
  return teks.toLowerCase().includes(merekAktif.toLowerCase());
 }
@@ -528,17 +564,17 @@ function tampilkan(){
  areaConfig.innerHTML="";
 
  const hasilGcam=dataGcam.filter(d=>
-  cocokMerek(d,"gcam") && cocokCari(d,"gcam",q)
+  cocokMerek(d,"gcam")&&cocokCari(d,"gcam",q)
  );
 
  const hasilConfig=dataConfig.filter(d=>
-  cocokMerek(d,"config") && cocokCari(d,"config",q)
+  cocokMerek(d,"config")&&cocokCari(d,"config",q)
  );
 
  if(hasilGcam.length===0){
-  areaGcam.appendChild(
-   buatElemen("div","Belum ada aplikasi GCam yang cocok.","message")
-  );
+  areaGcam.appendChild(buatElemen(
+   "div","Belum ada aplikasi GCam yang cocok.","message"
+  ));
  }else{
   hasilGcam.forEach(d=>{
    areaGcam.appendChild(buatKartu(d,"gcam"));
@@ -546,9 +582,9 @@ function tampilkan(){
  }
 
  if(hasilConfig.length===0){
-  areaConfig.appendChild(
-   buatElemen("div","Belum ada Config XML yang cocok.","message")
-  );
+  areaConfig.appendChild(buatElemen(
+   "div","Belum ada Config XML yang cocok.","message"
+  ));
  }else{
   hasilConfig.forEach(d=>{
    areaConfig.appendChild(buatKartu(d,"config"));
@@ -560,8 +596,11 @@ async function muatSemuaData(){
  const areaGcam=document.getElementById("daftarGcam");
  const areaConfig=document.getElementById("daftarConfig");
 
- areaGcam.innerHTML='<div class="message">Memuat aplikasi GCam...</div>';
- areaConfig.innerHTML='<div class="message">Memuat Config XML...</div>';
+ areaGcam.innerHTML=
+  '<div class="message">Memuat aplikasi GCam...</div>';
+
+ areaConfig.innerHTML=
+  '<div class="message">Memuat Config XML...</div>';
 
  try{
   const [hasilGcam,hasilConfig]=await Promise.all([
@@ -580,6 +619,7 @@ async function muatSemuaData(){
   tampilkan();
 
  }catch(error){
+  console.error(error);
   areaGcam.textContent="Gagal memuat GCam: "+error.message;
   areaConfig.textContent="Gagal memuat Config: "+error.message;
  }
@@ -591,7 +631,7 @@ document.getElementById("search")
 document.getElementById("filters")
  .addEventListener("click",event=>{
   const button=event.target.closest("button[data-filter]");
-  if(!button) return;
+  if(!button)return;
 
   merekAktif=button.dataset.filter;
 
@@ -608,10 +648,13 @@ async function mulaiAplikasi(){
   const hasil=await auth.signInAnonymously();
   userAktif=hasil.user;
   await muatSemuaData();
+
  }catch(error){
   console.error(error);
+
   document.getElementById("daftarGcam").textContent=
    "Login anonim gagal: "+error.message;
+
   document.getElementById("daftarConfig").textContent=
    "Silakan muat ulang halaman.";
  }
