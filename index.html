@@ -4,11 +4,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1769ff">
+<meta name="description" content="GCAM ID by IGir TV - Download GCam dan temukan Config XML untuk HP Android.">
 <title>GCAM ID - IGir TV</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f2f5ff;font-family:Arial,sans-serif;color:#20243a}
 header{padding:22px;background:linear-gradient(120deg,#075bea,#752cff);color:white}
+.header-inner{max-width:650px;margin:auto}
 .logo{font-size:25px;font-weight:900}
 .logo span{color:#ffdf35}
 header p{margin-bottom:0;font-size:13px}
@@ -19,23 +23,42 @@ main{padding:16px;max-width:650px;margin:auto}
 .search{width:100%;padding:15px;border:0;border-radius:13px;margin-bottom:20px;font-size:15px}
 h3{margin-top:23px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.menu{padding:20px 12px;border-radius:16px;color:white;font-weight:bold;min-height:105px}
+.menu{padding:20px 12px;border-radius:16px;color:white;font-weight:bold;min-height:105px;text-decoration:none;display:block}
 .menu small{display:block;margin-top:9px;font-weight:normal}
-.blue{background:#1685ff}.orange{background:#ff941f}
-.green{background:#12b981}.purple{background:#873cff}
+.blue{background:#1685ff}
+.orange{background:#ff941f}
+.green{background:#12b981}
+.purple{background:#873cff}
+.dark{background:#30364f}
 .item{background:white;border-radius:15px;padding:16px;margin:12px 0;box-shadow:0 3px 12px #dce2f5}
 .item h4{margin:0 0 8px}
 .item p{font-size:13px;color:#697087}
-button{border:0;border-radius:20px;background:#1265ef;color:white;padding:10px 18px;font-weight:bold}
-footer{text-align:center;padding:25px;color:#777;font-size:12px}
+.item a{display:inline-block;text-decoration:none;border-radius:20px;background:#1265ef;color:white;padding:10px 18px;font-weight:bold;font-size:13px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+nav a{color:white;text-decoration:none;background:#ffffff25;padding:9px 12px;border-radius:20px;font-size:12px}
+footer{text-align:center;padding:25px;color:#777;font-size:12px;line-height:1.8}
 </style>
 </head>
+
 <body>
+
 <header>
+<div class="header-inner">
 <div class="logo">GCAM <span>ID</span></div>
 <p>by IGir TV · GCam & Config Center</p>
+
+<nav>
+<a href="index.html">Beranda</a>
+<a href="gcam.html">GCam</a>
+<a href="cari-hp.html">Cari HP</a>
+<a href="panduan.html">Panduan</a>
+<a href="tentang.html">Tentang Kami</a>
+</nav>
+</div>
 </header>
+
 <main>
+
 <div class="hero">
 <h2>Abadikan Momen Terbaik!</h2>
 <p>Temukan GCam dan Config XML sesuai perangkat Android kamu.</p>
@@ -44,40 +67,71 @@ footer{text-align:center;padding:25px;color:#777;font-size:12px}
 <input class="search" id="search" placeholder="Cari GCam atau Config..." oninput="cari()">
 
 <h3>Menu Utama</h3>
+
 <div class="grid">
-<div class="menu blue">📸 Download GCam<small>LMC, AGC, BSG, Hasli</small></div>
-<div class="menu orange">📂 Config XML<small>Koleksi konfigurasi</small></div>
-<div class="menu green">📱 Cari HP<small>Temukan config HP kamu</small></div>
-<div class="menu purple">📖 Panduan<small>Cara instalasi GCam</small></div>
+<a class="menu blue" href="gcam.html">
+📸 Download GCam
+<small>LMC, AGC, BSG, Hasli</small>
+</a>
+
+<a class="menu orange" href="gcam.html">
+📂 Config XML
+<small>Koleksi konfigurasi</small>
+</a>
+
+<a class="menu green" href="cari-hp.html">
+📱 Cari HP
+<small>Temukan config HP kamu</small>
+</a>
+
+<a class="menu purple" href="panduan.html">
+📖 Panduan
+<small>Cara instalasi GCam</small>
+</a>
+
+<a class="menu dark" href="tentang.html">
+ℹ️ Tentang Kami
+<small>Mengenal GCAM ID</small>
+</a>
 </div>
 
 <h3>GCam Terpopuler 🔥</h3>
+
 <div id="daftar">
 <div class="item">
 <h4>LMC R18</h4>
-<p>GCam · Config tersedia segera</p>
-<button disabled>Segera Hadir</button>
+<p>GCam · Kunjungi halaman koleksi untuk melihat ketersediaan.</p>
+<a href="gcam.html">Lihat GCam</a>
 </div>
+
 <div class="item">
 <h4>AGC 9.2</h4>
-<p>GCam · Config tersedia segera</p>
-<button disabled>Segera Hadir</button>
+<p>GCam · Kunjungi halaman koleksi untuk melihat ketersediaan.</p>
+<a href="gcam.html">Lihat GCam</a>
 </div>
+
 <div class="item">
 <h4>BSG 8.1</h4>
-<p>GCam · Config tersedia segera</p>
-<button disabled>Segera Hadir</button>
+<p>GCam · Kunjungi halaman koleksi untuk melihat ketersediaan.</p>
+<a href="gcam.html">Lihat GCam</a>
 </div>
 </div>
+
 </main>
-<footer>GCAM ID © 2026 · Powered by IGir TV</footer>
+
+<footer>
+GCAM ID © 2026 · Powered by IGir TV<br>
+Platform informasi dan koleksi GCam Android.
+</footer>
+
 <script>
 function cari(){
-let q=document.getElementById('search').value.toLowerCase();
-document.querySelectorAll('.item').forEach(el=>{
-el.style.display=el.innerText.toLowerCase().includes(q)?'block':'none';
-});
+ let q=document.getElementById('search').value.toLowerCase();
+ document.querySelectorAll('.item').forEach(el=>{
+  el.style.display=el.innerText.toLowerCase().includes(q)?'block':'none';
+ });
 }
 </script>
+
 </body>
 </html>
