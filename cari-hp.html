@@ -1,0 +1,270 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1769ff">
+<title>Cari HP - GCAM ID</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f3f5ff;
+ color:#20243a;
+}
+header{
+ background:linear-gradient(120deg,#075bea,#8b35ff);
+ color:white;
+ padding:22px 18px;
+}
+.top{
+ max-width:700px;
+ margin:auto;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+.logo{font-size:25px;font-weight:900}
+.logo span{color:#ffe13d}
+.back{
+ color:white;
+ text-decoration:none;
+ background:#ffffff30;
+ padding:10px 14px;
+ border-radius:20px;
+}
+main{
+ max-width:700px;
+ margin:auto;
+ padding:18px;
+}
+.hero{
+ background:linear-gradient(120deg,#1674ff,#a02fff);
+ color:white;
+ padding:24px;
+ border-radius:22px;
+ margin-bottom:20px;
+}
+.hero h2{margin:0 0 10px}
+.hero p{line-height:1.6;font-size:14px}
+input,select{
+ width:100%;
+ padding:16px;
+ border:0;
+ border-radius:13px;
+ margin:7px 0 12px;
+ font-size:15px;
+ background:white;
+}
+.card{
+ background:white;
+ border-radius:17px;
+ padding:18px;
+ margin:14px 0;
+ box-shadow:0 4px 15px #dce2f5;
+}
+.card h3{margin:0 0 10px}
+.info{
+ color:#777;
+ font-size:13px;
+ line-height:1.6;
+}
+.tag{
+ display:inline-block;
+ background:#edf1ff;
+ color:#1769ff;
+ padding:7px 10px;
+ border-radius:8px;
+ font-size:12px;
+ margin:4px 3px 4px 0;
+}
+.btn{
+ display:block;
+ text-align:center;
+ background:#1769ff;
+ color:white;
+ padding:14px;
+ border-radius:11px;
+ text-decoration:none;
+ font-weight:bold;
+ margin-top:13px;
+}
+.empty{
+ background:white;
+ padding:22px;
+ border-radius:13px;
+ text-align:center;
+ color:#777;
+}
+footer{
+ text-align:center;
+ padding:25px;
+ color:#888;
+ font-size:12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="top">
+<div class="logo">GCAM <span>ID</span></div>
+<a href="index.html" class="back">← Beranda</a>
+</div>
+</header>
+
+<main>
+
+<section class="hero">
+<h2>🔎 Cari GCam untuk HP Kamu</h2>
+<p>
+Cari konfigurasi kamera berdasarkan merek dan
+tipe perangkat. Temukan Config XML yang tersedia.
+</p>
+</section>
+
+<h3>Pilih Merek HP</h3>
+
+<select id="merek">
+<option value="">Semua Merek</option>
+<option>Xiaomi</option>
+<option>Samsung</option>
+<option>Realme</option>
+<option>OPPO</option>
+<option>Vivo</option>
+</select>
+
+<h3>Masukkan Tipe HP</h3>
+
+<input id="cari" type="search"
+placeholder="Contoh: Realme 5, Redmi Note 8...">
+
+<h3>Config XML Tersedia</h3>
+
+<div id="hasil">
+<div class="empty">Menghubungkan ke Firebase...</div>
+</div>
+
+</main>
+
+<footer>
+GCAM ID © 2026<br>
+Powered by IGir TV
+</footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+ apiKey: "AIzaSyB5CYRgzqY9ozduh4B25709CIhpcIp4Rgg",
+ authDomain: "gcam-id-igirtv.firebaseapp.com",
+ projectId: "gcam-id-igirtv",
+ storageBucket: "gcam-id-igirtv.firebasestorage.app",
+ messagingSenderId: "1051299375221",
+ appId: "1:1051299375221:web:23c746ee611724cf9fb03c",
+ measurementId: "G-MW1QRX6HPM"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db=firebase.firestore();
+
+let semuaConfig=[];
+
+function buat(tag,teks,kelas){
+ const el=document.createElement(tag);
+ el.textContent=teks;
+ if(kelas)el.className=kelas;
+ return el;
+}
+
+function tampilkan(){
+ const merek=document.getElementById("merek").value.toLowerCase();
+ const kata=document.getElementById("cari").value.toLowerCase();
+ const hasil=document.getElementById("hasil");
+
+ hasil.innerHTML="";
+
+ const data=semuaConfig.filter(d=>{
+  const perangkat=(d.perangkat || "").toLowerCase();
+  const nama=(d.nama || "").toLowerCase();
+  const versi=(d.versi_gcam || "").toLowerCase();
+  const cocokMerek=!merek || perangkat.includes(merek);
+  const cocokCari=(perangkat+" "+nama+" "+versi)
+    .includes(kata);
+
+  return cocokMerek && cocokCari;
+ });
+
+ if(data.length===0){
+  hasil.appendChild(
+   buat("div","Belum ada Config XML yang cocok. Coba kata pencarian lain.","empty")
+  );
+  return;
+ }
+
+ data.forEach(d=>{
+  const card=buat("div",undefined,"card");
+
+  card.appendChild(
+   buat("h3","📱 "+(d.perangkat || "Perangkat tidak diketahui"))
+  );
+
+  card.appendChild(
+   buat("p","Config: "+(d.nama || "-"),"info")
+  );
+
+  card.appendChild(
+   buat("span","GCam: "+(d.versi_gcam || "-"),"tag")
+  );
+
+  card.appendChild(
+   buat("p",d.deskripsi || "Belum ada deskripsi.","info")
+  );
+
+  if(d.link_xml && /^https?:\/\//i.test(d.link_xml)){
+   const link=buat("a","Download Config XML","btn");
+   link.href=d.link_xml;
+   link.target="_blank";
+   link.rel="noopener noreferrer";
+   card.appendChild(link);
+  }else{
+   card.appendChild(
+    buat("p","Link download belum tersedia.","info")
+   );
+  }
+
+  hasil.appendChild(card);
+ });
+}
+
+async function muatConfig(){
+ const hasil=document.getElementById("hasil");
+
+ try{
+  const snapshot=await db.collection("config").get();
+
+  semuaConfig=snapshot.docs.map(doc=>doc.data());
+
+  tampilkan();
+
+ }catch(error){
+  hasil.textContent="Gagal memuat data: "+error.message;
+ }
+}
+
+document.getElementById("merek")
+ .addEventListener("change",tampilkan);
+
+document.getElementById("cari")
+ .addEventListener("input",tampilkan);
+
+muatConfig();
+</script>
+
+</body>
+</html>
