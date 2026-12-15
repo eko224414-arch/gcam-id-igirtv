@@ -367,11 +367,11 @@ auth.onAuthStateChanged(async user=>{
   $("login").style.display="none";
   $("dashboard").style.display="block";
 
-  await muatSemuaAnalitik();
-  await muatRiwayat();
+   muatSemuaAnalitik();
+  await muatRiwayat();await
   await muatLaporan();
   await muatData();
-
+  await muatPerangkat();
  }else{
   $("login").style.display="block";
   $("dashboard").style.display="none";
