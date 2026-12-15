@@ -225,6 +225,115 @@ async function simpanData(){
   else{data.createdAt=firebase.firestore.FieldValue.serverTimestamp();await db.collection(jenis).add(data);}
   pesan.textContent="Berhasil! Data sudah tersimpan.";batalEdit();await muatData();await muatSemuaAnalitik();
  }catch(e){pesan.textContent="Gagal menyimpan: "+e.message;}
+}/* TAHAP 10B - MANAJEMEN LAPORAN */
+
+async function muatLaporan(){
+ const status=$("reportStatus");
+ status.textContent="Memuat laporan...";
+ try{
+  const snap=await db.collection("reports")
+   .orderBy("createdAt","desc").limit(300).get();
+
+  semuaLaporan=snap.docs.map(doc=>({
+   id:doc.id,...doc.data()
+  }));
+
+  $("reportTotal").textContent=fmt(semuaLaporan.length);
+  $("reportWaiting").textContent=fmt(
+   semuaLaporan.filter(x=>(x.status||"Menunggu")==="Menunggu").length
+  );
+  $("reportProcessing").textContent=fmt(
+   semuaLaporan.filter(x=>x.status==="Diproses").length
+  );
+
+  status.textContent="Berhasil memuat laporan.";
+  renderLaporan();
+ }catch(e){
+  status.textContent="Gagal memuat laporan: "+e.message;
+ }
+}
+
+function renderLaporan(){
+ const area=$("reportList");
+ const kategori=$("reportCategoryFilter").value;
+ const status=$("reportStatusFilter").value;
+ area.innerHTML="";
+
+ const data=semuaLaporan.filter(r=>
+  (kategori==="all"||r.category===kategori)&&
+  (status==="all"||(r.status||"Menunggu")===status)
+ );
+
+ if(!data.length){
+  area.textContent="Belum ada laporan.";
+  return;
+ }
+
+ data.forEach(r=>{
+  const card=document.createElement("div");
+  card.className="report-card";
+
+  const judul=document.createElement("strong");
+  judul.textContent=r.category||"Laporan";
+  card.append(judul);
+
+  const info=document.createElement("p");
+  info.textContent="Perangkat: "+(r.device||"-");
+  card.append(info);
+
+  const pesan=document.createElement("p");
+  pesan.className="report-message";
+  pesan.textContent=r.message||"-";
+  card.append(pesan);
+
+  const status=document.createElement("p");
+  status.textContent="Status: "+(r.status||"Menunggu");
+  card.append(status);
+
+  const pilih=document.createElement("select");
+  ["Menunggu","Diproses","Selesai"].forEach(s=>{
+   const o=document.createElement("option");
+   o.value=s;o.textContent=s;
+   pilih.append(o);
+  });
+  pilih.value=r.status||"Menunggu";
+
+  const simpan=document.createElement("button");
+  simpan.textContent="Simpan Status";
+  simpan.onclick=()=>ubahStatusLaporan(r.id,pilih.value);
+
+  const hapus=document.createElement("button");
+  hapus.textContent="Hapus";
+  hapus.className="danger";
+  hapus.onclick=()=>hapusLaporan(r.id);
+
+  card.append(pilih,simpan,hapus);
+  area.append(card);
+ });
+}
+
+async function ubahStatusLaporan(id,status){
+ try{
+  await db.collection("reports").doc(id).update({
+   status:status,
+   updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+  await muatLaporan();
+  alert("Status laporan berhasil diperbarui.");
+ }catch(e){
+  alert("Gagal memperbarui status: "+e.message);
+ }
+}
+
+async function hapusLaporan(id){
+ if(!confirm("Yakin ingin menghapus laporan ini?"))return;
+ try{
+  await db.collection("reports").doc(id).delete();
+  await muatLaporan();
+  alert("Laporan berhasil dihapus.");
+ }catch(e){
+  alert("Gagal menghapus laporan: "+e.message);
+ }
 }
 async function muatData(){
  const area=$("daftarData"),jenis=$("jenis").value;area.textContent="Memuat data...";
