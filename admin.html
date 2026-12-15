@@ -81,8 +81,30 @@ button{border:0;padding:12px 16px;border-radius:10px;background:#2563eb;color:wh
   </div>
  </div>
 
- <p id="reportStatus" class="status">Menunggu data laporan...</p>
- <div id="reportList"></div>
+ 
+<p id="reportStatus" class="status">Menunggu data laporan...</p>
+
+<label>Filter Kategori Laporan</label>
+<select id="reportCategoryFilter" onchange="renderLaporan()">
+  <option value="all">Semua Kategori</option>
+  <option value="Link APK Rusak">Link APK Rusak</option>
+  <option value="Link XML Rusak">Link XML Rusak</option>
+  <option value="Request GCam">Request GCam</option>
+  <option value="Request Config">Request Config</option>
+  <option value="Saran">Saran</option>
+  <option value="Lainnya">Lainnya</option>
+</select>
+
+<label>Filter Status Laporan</label>
+<select id="reportStatusFilter" onchange="renderLaporan()">
+  <option value="all">Semua Status</option>
+  <option value="Menunggu">Menunggu</option>
+  <option value="Diproses">Diproses</option>
+  <option value="Selesai">Selesai</option>
+</select>
+
+<div id="reportList"></div>
+
 </div>
  <div class="card"><div class="section-head"><h2>Ringkasan Analitik</h2><button class="gray" onclick="muatSemuaAnalitik()">Refresh Semua Data</button></div>
 <div class="stats four">
