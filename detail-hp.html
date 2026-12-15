@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1769ff">
+<title>Detail HP - GCAM ID</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f3f5ff;
+ color:#20243a;
+}
+header{
+ background:linear-gradient(120deg,#075bea,#8b35ff);
+ color:white;
+ padding:22px 18px;
+}
+main{max-width:760px;margin:auto;padding:18px}
+.back{
+ color:white;
+ text-decoration:none;
+ background:#ffffff30;
+ padding:10px 14px;
+ border-radius:20px;
+}
+.card{
+ background:white;
+ border-radius:17px;
+ padding:18px;
+ margin:14px 0;
+ box-shadow:0 4px 15px #dce2f5;
+ overflow-wrap:anywhere;
+}
+.info{color:#777;font-size:13px;line-height:1.7}
+.tag{
+ display:inline-block;
+ padding:7px 10px;
+ border-radius:8px;
+ font-size:12px;
+ margin:4px 3px;
+}
+.status-aman{background:#dcfce7;color:#166534}
+.status-sebagian{background:#fef3c7;color:#92400e}
+.status-tidak{background:#fee2e2;color:#991b1b}
+.status-belum{background:#e5e7eb;color:#374151}
+.btn{
+ display:block;
+ text-align:center;
+ background:#1769ff;
+ color:white;
+ padding:13px;
+ border-radius:11px;
+ text-decoration:none;
+ font-weight:bold;
+ margin-top:12px;
+}
+.notice{
+ background:white;
+ padding:18px;
+ border-radius:13px;
+ color:#777;
+}
+h2{color:#173c8e}
+</style>
+</head>
+
+<body>
+
+<header>
+ <a class="back" href="cari-hp.html">← Kembali Cari HP</a>
+ <h2 style="color:white">📱 Detail Perangkat</h2>
+ <p>Informasi perangkat dan rekomendasi GCAM ID</p>
+</header>
+
+<main>
+ <div id="status" class="notice">
+  Menghubungkan ke database...
+ </div>
+
+ <div id="detailHP"></div>
+
+ <section>
+  <h2>📸 Rekomendasi GCam</h2>
+  <div id="hasilGcam"></div>
+ </section>
+
+ <section>
+  <h2>⚙️ Rekomendasi Config XML</h2>
+  <div id="hasilConfig"></div>
+ </section>
+</main>
+
+<footer style="text-align:center;padding:25px;color:#888;font-size:12px">
+ GCAM ID - IGir TV
+</footer>
+
+</body>
+</html>
