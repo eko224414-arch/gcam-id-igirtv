@@ -193,6 +193,108 @@ function tampilkanDetailHP(hp){
  `;
 }
 
+function normalisasi(value){
+ return String(value||"")
+  .toLowerCase()
+  .replace(/[^a-z0-9]/g,"");
+}
+
+function cocokGcam(item,hp){
+ const merek=normalisasi(hp.brand);
+ const model=normalisasi(hp.model);
+
+ const daftarMerek=Array.isArray(item.merek_hp)
+  ? item.merek_hp.map(normalisasi)
+  : [];
+
+ const daftarModel=Array.isArray(item.kompatibel_hp)
+  ? item.kompatibel_hp.map(normalisasi)
+  : [];
+
+ const cocokMerek=daftarMerek.length===0 ||
+  daftarMerek.includes(merek);
+
+ const cocokModel=daftarModel.length===0 ||
+  daftarModel.includes(model);
+
+ return cocokMerek&&cocokModel;
+}
+
+function cocokConfig(item,hp){
+ const perangkat=normalisasi(item.perangkat);
+ const model=normalisasi(hp.model);
+
+ return perangkat.includes(model);
+}
+
+function tampilkanRekomendasi(hp,semuaGcam,semuaConfig){
+
+ const areaGcam=document.getElementById("hasilGcam");
+ const areaConfig=document.getElementById("hasilConfig");
+
+ areaGcam.innerHTML="";
+ areaConfig.innerHTML="";
+
+ const daftarGcam=semuaGcam.filter(x=>cocokGcam(x,hp));
+ const daftarConfig=semuaConfig.filter(x=>cocokConfig(x,hp));
+
+ if(!daftarGcam.length){
+  areaGcam.textContent="Belum ada rekomendasi GCam untuk perangkat ini.";
+ }
+
+ daftarGcam.forEach(item=>{
+  const card=document.createElement("div");
+  card.className="card";
+
+  card.innerHTML=`
+   <h3>${aman(item.nama||"GCam tanpa nama")}</h3>
+   <p class="info">Versi: ${aman(item.versi||"-")}</p>
+   <p class="info">${aman(item.deskripsi||"")}</p>
+  `;
+
+  if(item.link_apk){
+   const link=document.createElement("a");
+   link.className="btn";
+   link.href=item.link_apk;
+   link.target="_blank";
+   link.rel="noopener noreferrer";
+   link.textContent="Download APK";
+   card.appendChild(link);
+  }
+
+  areaGcam.appendChild(card);
+ });
+
+ if(!daftarConfig.length){
+  areaConfig.textContent="Belum ada Config XML untuk perangkat ini.";
+ }
+
+ daftarConfig.forEach(item=>{
+  const card=document.createElement("div");
+  card.className="card";
+
+  card.innerHTML=`
+   <h3>${aman(item.nama||"Config XML")}</h3>
+   <p class="info">Perangkat: ${aman(item.perangkat||"-")}</p>
+   <p class="info">Versi GCam: ${aman(item.versi_gcam||"-")}</p>
+   <p class="info">${aman(item.deskripsi||"")}</p>
+  `;
+
+  if(item.link_xml){
+   const link=document.createElement("a");
+   link.className="btn";
+   link.href=item.link_xml;
+   link.target="_blank";
+   link.rel="noopener noreferrer";
+   link.textContent="Download Config XML";
+   card.appendChild(link);
+  }
+
+  areaConfig.appendChild(card);
+ });
+
+}
+
 function aman(value){
  const div=document.createElement("div");
  div.textContent=String(value??"");
