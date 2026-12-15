@@ -13,7 +13,28 @@ button{border:0;padding:12px 16px;border-radius:10px;background:#2563eb;color:wh
 .stat{background:#eff6ff;border-radius:12px;padding:14px;text-align:center;font-size:13px}.stat b{display:block;font-size:25px;color:#1d4ed8;margin-top:7px;overflow-wrap:anywhere}
 .popular{padding:10px;border-bottom:1px solid #e2e8f0;font-size:14px;line-height:1.5}.bar-wrap{margin:13px 0}.bar-label{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:5px}.bar-track{height:14px;background:#e8edf6;border-radius:20px;overflow:hidden}.bar{height:100%;border-radius:20px;background:linear-gradient(90deg,#2563eb,#7c3aed)}
 .analytics-note{background:#fff7e6;border:1px solid #f5d58a;padding:11px;border-radius:10px;font-size:12px;line-height:1.5;color:#76520b}.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.event{padding:11px 0;border-bottom:1px solid #e2e8f0;font-size:13px;line-height:1.5}.event:last-child{border-bottom:0}.event b{color:#1e3a8a}
+.event{padding:11px 0;border-bottom:1px solid #e2e8f0;font-size:13px;line-height:1.5}.event:last-child{border-bottom:0}.event b{color:#1e3a8a} .report-card{
+ border:1px solid #dbe4f0;
+ padding:14px;
+ border-radius:12px;
+ margin:12px 0;
+ overflow-wrap:anywhere;
+}
+.report-card p{font-size:13px;line-height:1.55;margin:7px 0}
+.report-meta{color:#64748b;font-size:12px}
+.report-message{
+ white-space:pre-wrap;
+ background:#f8fafc;
+ padding:10px;
+ border-radius:9px;
+}
+.report-actions{
+ display:flex;
+ gap:6px;
+ flex-wrap:wrap;
+ align-items:center;
+}
+.report-actions select{max-width:190px;margin:4px 0}
 @media(max-width:700px){.row{grid-template-columns:1fr}.stats,.stats.four{grid-template-columns:repeat(2,1fr)}}@media(max-width:380px){.stats,.stats.four{grid-template-columns:1fr}}
 </style></head><body>
 <header><h2 style="color:white;margin:0">GCAM ID</h2><p>Admin Panel - IGir TV · Tahap 9 Analitik Riwayat</p></header>
@@ -21,7 +42,49 @@ button{border:0;padding:12px 16px;border-radius:10px;background:#2563eb;color:wh
 <section id="login" class="card"><h2>Login Admin</h2><input id="email" type="email" placeholder="Email Admin" autocomplete="username"><input id="password" type="password" placeholder="Password" autocomplete="current-password"><button onclick="login()">Masuk</button><p id="pesanLogin" class="status"></p></section>
 <section id="dashboard">
 <div class="card"><div class="section-head"><div><h2 style="margin-bottom:5px">Dashboard Admin</h2><p class="status">Kelola katalog dan pantau performa GCAM ID.</p></div><button class="danger" onclick="logout()">Logout</button></div></div>
-<div class="card"><div class="section-head"><h2>Ringkasan Analitik</h2><button class="gray" onclick="muatSemuaAnalitik()">Refresh Semua Data</button></div>
+<div class="card" id="reportsSection">
+ <div class="section-head">
+  <div>
+   <h2>Laporan & Request Pengguna</h2>
+   <p class="status">Kelola laporan dan permintaan pengguna GCAM ID.</p>
+  </div>
+  <button class="gray" onclick="muatLaporan()">Muat Ulang</button>
+ </div>
+
+ <div class="stats">
+  <div class="stat">Total laporan<b id="reportTotal">—</b></div>
+  <div class="stat">Menunggu<b id="reportWaiting">—</b></div>
+  <div class="stat">Diproses<b id="reportProcessing">—</b></div>
+ </div>
+
+ <div class="row">
+  <div>
+   <label>Filter kategori</label>
+   <select id="reportCategoryFilter" onchange="renderLaporan()">
+    <option value="all">Semua kategori</option>
+    <option>Link APK Rusak</option>
+    <option>Link XML Rusak</option>
+    <option>Request GCam</option>
+    <option>Request Config</option>
+    <option>Saran</option>
+    <option>Lainnya</option>
+   </select>
+  </div>
+  <div>
+   <label>Filter status</label>
+   <select id="reportStatusFilter" onchange="renderLaporan()">
+    <option value="all">Semua status</option>
+    <option>Menunggu</option>
+    <option>Diproses</option>
+    <option>Selesai</option>
+   </select>
+  </div>
+ </div>
+
+ <p id="reportStatus" class="status">Menunggu data laporan...</p>
+ <div id="reportList"></div>
+</div>
+ <div class="card"><div class="section-head"><h2>Ringkasan Analitik</h2><button class="gray" onclick="muatSemuaAnalitik()">Refresh Semua Data</button></div>
 <div class="stats four">
 <div class="stat">Total klik download<b id="totalClicks">—</b></div><div class="stat">Klik APK<b id="apkClicks">—</b></div><div class="stat">Klik Config XML<b id="xmlClicks">—</b></div><div class="stat">Total konten<b id="totalContent">—</b></div>
 <div class="stat">Dokumen profil<b id="totalProfiles">—</b></div><div class="stat">Total ulasan<b id="totalReviews">—</b></div><div class="stat">Total favorit<b id="totalFavorites">—</b></div><div class="stat">Riwayat klik<b id="totalEvents">—</b></div></div>
