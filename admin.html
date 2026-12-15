@@ -1223,7 +1223,133 @@ function batalEdit(){
 }
 
 ubahForm();
+// TAHAP 12: DATABASE HP
 
+async function simpanPerangkat(){
+  const id = document.getElementById("deviceId").value;
+
+  const data = {
+    brand: document.getElementById("deviceBrand").value.trim(),
+    model: document.getElementById("deviceModel").value.trim(),
+    chipset: document.getElementById("deviceChipset").value.trim(),
+    android: document.getElementById("deviceAndroid").value.trim(),
+    camera: document.getElementById("deviceCamera").value.trim(),
+    compatibility: document.getElementById("deviceCompatibility").value,
+    notes: document.getElementById("deviceNotes").value.trim(),
+    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+  };
+
+  const message = document.getElementById("deviceMessage");
+
+  if(!data.brand || !data.model){
+    message.textContent = "Merek dan model HP wajib diisi.";
+    return;
+  }
+
+  try{
+    if(id){
+      await db.collection("devices").doc(id).update(data);
+    }else{
+      data.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+      await db.collection("devices").add(data);
+    }
+
+    message.textContent = "Perangkat berhasil disimpan.";
+    batalEditPerangkat();
+    await muatPerangkat();
+
+  }catch(error){
+    message.textContent = "Gagal menyimpan: " + error.message;
+  }
+}
+
+async function muatPerangkat(){
+  const list = document.getElementById("deviceList");
+  list.innerHTML = "Memuat perangkat...";
+
+  try{
+    const snapshot = await db.collection("devices")
+      .orderBy("brand")
+      .get();
+
+    if(snapshot.empty){
+      list.innerHTML = "Belum ada data perangkat.";
+      return;
+    }
+
+    list.innerHTML = "";
+
+    snapshot.forEach(doc=>{
+      const d = doc.data();
+
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const title = document.createElement("h3");
+      title.textContent = (d.brand || "") + " " + (d.model || "");
+
+      const info = document.createElement("p");
+      info.textContent =
+        "Chipset: " + (d.chipset || "-") +
+        " | Android: " + (d.android || "-") +
+        " | Kompatibilitas: " + (d.compatibility || "-");
+
+      const edit = document.createElement("button");
+      edit.textContent = "Edit";
+      edit.onclick = ()=>editPerangkat(doc.id,d);
+
+      const remove = document.createElement("button");
+      remove.textContent = "Hapus";
+      remove.className = "gray";
+      remove.onclick = ()=>hapusPerangkat(doc.id);
+
+      card.append(title,info,edit,remove);
+      list.appendChild(card);
+    });
+
+  }catch(error){
+    list.textContent = "Gagal memuat: " + error.message;
+  }
+}
+
+function editPerangkat(id,d){
+  document.getElementById("deviceId").value = id;
+  document.getElementById("deviceBrand").value = d.brand || "";
+  document.getElementById("deviceModel").value = d.model || "";
+  document.getElementById("deviceChipset").value = d.chipset || "";
+  document.getElementById("deviceAndroid").value = d.android || "";
+  document.getElementById("deviceCamera").value = d.camera || "";
+
+  document.getElementById("deviceCompatibility").value =
+    d.compatibility || "Belum diuji";
+
+  document.getElementById("deviceNotes").value = d.notes || "";
+
+  document.getElementById("deviceMessage").textContent =
+    "Mode edit perangkat.";
+}
+
+function batalEditPerangkat(){
+  document.getElementById("deviceId").value = "";
+  document.getElementById("deviceBrand").value = "";
+  document.getElementById("deviceModel").value = "";
+  document.getElementById("deviceChipset").value = "";
+  document.getElementById("deviceAndroid").value = "";
+  document.getElementById("deviceCamera").value = "";
+  document.getElementById("deviceCompatibility").value = "Belum diuji";
+  document.getElementById("deviceNotes").value = "";
+}
+
+async function hapusPerangkat(id){
+  if(!confirm("Yakin ingin menghapus perangkat ini?")) return;
+
+  try{
+    await db.collection("devices").doc(id).delete();
+    await muatPerangkat();
+  }catch(error){
+    alert("Gagal menghapus: " + error.message);
+  }
+}
 </script>
 </body>
 </html>
