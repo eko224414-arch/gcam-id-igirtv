@@ -228,7 +228,67 @@ function renderConfig(){
   area.appendChild(card);
  });
 }
-function tampilkan(){renderGcam();renderConfig();}
+function renderDetailPerangkat(){
+ const area=$("detailPerangkat");
+ area.innerHTML="";
+
+ const device=selectedDevice();
+
+ if(!device.modelN){
+  return;
+ }
+
+ const hp=semuaPerangkat.find(d=>{
+  const modelMatch=norm(d.model)===device.modelN;
+  const brandMatch=!device.brandN ||
+    norm(d.brand)===device.brandN;
+  return modelMatch&&brandMatch;
+ });
+
+ if(!hp){
+  area.appendChild(el(
+   "div",
+   "Detail perangkat belum tersedia di database.",
+   "empty"
+  ));
+  return;
+ }
+
+ const card=el("article",null,"card");
+ card.appendChild(el(
+  "h3",
+  "📱 "+(hp.brand||"")+" "+(hp.model||"")
+ ));
+
+ card.appendChild(el(
+  "p","Chipset: "+(hp.chipset||"-"),"info"
+ ));
+
+ card.appendChild(el(
+  "p","Versi Android: "+(hp.android||"-"),"info"
+ ));
+
+ card.appendChild(el(
+  "p","Kamera utama: "+(hp.camera||"-"),"info"
+ ));
+
+ card.appendChild(el(
+  "div","Kompatibilitas: "+(hp.compatibility||"Belum diuji"),
+  "tag"
+ ));
+
+ if(hp.notes){
+  card.appendChild(el("p",hp.notes,"info"));
+ }
+
+ area.appendChild(card);
+}
+
+function tampilkan(){
+ renderDetailPerangkat();
+ renderGcam();
+ renderConfig();
+}
 async function muatData(){
  $("status").textContent="Memuat data GCam dan Config...";
  try{
