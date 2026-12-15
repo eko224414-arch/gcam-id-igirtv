@@ -167,7 +167,15 @@ function safeLink(value){
 function selectedDevice(){
  const brand=$("merek").value.trim();
  const model=$("cari").value.trim();
- return {brand,model,brandN:norm(brand),modelN:norm(model)};
+ const compatibility=$("filterKompatibilitas").value;
+
+ return {
+  brand,
+  model,
+  compatibility,
+  brandN:norm(brand),
+  modelN:norm(model)
+ };
 }
 function compatibleGcam(item,device){
  const brands=arr(item.merek_hp);
