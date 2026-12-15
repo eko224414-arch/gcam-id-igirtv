@@ -78,6 +78,56 @@ button.danger{background:#dc2626}
 
 <section id="dashboard">
 
+<!-- TAHAP 12: DATABASE HP -->
+
+<div class="card" id="devicesSection">
+  <h2>📱 Database HP</h2>
+  <p class="status">Kelola perangkat untuk rekomendasi GCam dan Config XML.</p>
+
+  <input type="hidden" id="deviceId">
+
+  <label>Merek HP</label>
+  <input id="deviceBrand" placeholder="Contoh: Realme">
+
+  <label>Model HP</label>
+  <input id="deviceModel" placeholder="Contoh: Realme 5">
+
+  <div class="row">
+    <div>
+      <label>Chipset</label>
+      <input id="deviceChipset" placeholder="Contoh: Snapdragon 665">
+    </div>
+    <div>
+      <label>Versi Android</label>
+      <input id="deviceAndroid" placeholder="Contoh: Android 10">
+    </div>
+  </div>
+
+  <label>Kamera utama</label>
+  <input id="deviceCamera" placeholder="Contoh: 12 MP">
+
+  <label>Informasi kompatibilitas</label>
+  <select id="deviceCompatibility">
+    <option value="Belum diuji">Belum diuji</option>
+    <option value="Kompatibel">Kompatibel</option>
+    <option value="Sebagian kompatibel">Sebagian kompatibel</option>
+    <option value="Tidak kompatibel">Tidak kompatibel</option>
+  </select>
+
+  <label>Catatan perangkat</label>
+  <textarea id="deviceNotes" placeholder="Catatan pengujian dan informasi perangkat"></textarea>
+
+  <button onclick="simpanPerangkat()">Simpan Perangkat</button>
+  <button class="gray" onclick="batalEditPerangkat()">Batal Edit</button>
+
+  <p id="deviceMessage" class="status"></p>
+
+  <hr>
+  <h3>Daftar Perangkat</h3>
+  <button class="gray" onclick="muatPerangkat()">Muat Ulang</button>
+  <div id="deviceList">Memuat perangkat...</div>
+</div>
+
 <div class="card">
 <div class="section-head">
 <div>
