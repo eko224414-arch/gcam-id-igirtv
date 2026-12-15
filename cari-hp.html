@@ -272,10 +272,25 @@ function renderDetailPerangkat(){
   "p","Kamera utama: "+(hp.camera||"-"),"info"
  ));
 
- card.appendChild(el(
-  "div","Kompatibilitas: "+(hp.compatibility||"Belum diuji"),
-  "tag"
- ));
+ const statusKompatibilitas=hp.compatibility||"Belum diuji";
+
+let warnaStatus="tag";
+
+if(statusKompatibilitas==="Kompatibel"){
+ warnaStatus="tag status-aman";
+}else if(statusKompatibilitas==="Sebagian kompatibel"){
+ warnaStatus="tag status-sebagian";
+}else if(statusKompatibilitas==="Tidak kompatibel"){
+ warnaStatus="tag status-tidak";
+}else{
+ warnaStatus="tag status-belum";
+}
+
+card.appendChild(el(
+ "div",
+ "Status: "+statusKompatibilitas,
+ warnaStatus
+));
 
  if(hp.notes){
   card.appendChild(el("p",hp.notes,"info"));
