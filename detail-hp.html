@@ -99,5 +99,90 @@ h2{color:#173c8e}
  GCAM ID - IGir TV
 </footer>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+const firebaseConfig={
+ apiKey:"AIzaSyB5CYRgzqY9ozduh4B25709CIHpcIp4Rgg",
+ authDomain:"gcam-id-igirtv.firebaseapp.com",
+ projectId:"gcam-id-igirtv",
+ storageBucket:"gcam-id-igirtv.firebasestorage.app",
+ messagingSenderId:"1051299375221",
+ appId:"1:1051299375221:web:23c746ee611724cf9fb03c",
+ measurementId:"G-MW1QRX6HPM"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const db=firebase.firestore();
+
+const params=new URLSearchParams(location.search);
+const deviceId=params.get("id");
+
+const statusArea=document.getElementById("status");
+
+if(!deviceId){
+ statusArea.textContent="ID perangkat tidak ditemukan.";
+}else{
+ muatDetailHP();
+}
+
+async function muatDetailHP(){
+ try{
+  const doc=await db.collection("devices").doc(deviceId).get();
+
+  if(!doc.exists){
+   statusArea.textContent="Perangkat tidak ditemukan.";
+   return;
+  }
+
+  const hp=doc.data();
+
+  tampilkanDetailHP(hp);
+
+  statusArea.textContent="Data perangkat berhasil dimuat.";
+ }catch(error){
+  console.error(error);
+  statusArea.textContent="Gagal memuat data perangkat.";
+ }
+}
+
+function tampilkanDetailHP(hp){
+ const area=document.getElementById("detailHP");
+
+ let warna="status-belum";
+
+ if(hp.compatibility==="Kompatibel"){
+  warna="status-aman";
+ }else if(hp.compatibility==="Sebagian kompatibel"){
+  warna="status-sebagian";
+ }else if(hp.compatibility==="Tidak kompatibel"){
+  warna="status-tidak";
+ }
+
+ area.innerHTML=`
+  <div class="card">
+   <h2>📱 ${aman(hp.brand)} ${aman(hp.model)}</h2>
+   <p class="info">Chipset: ${aman(hp.chipset||"-")}</p>
+   <p class="info">Android: ${aman(hp.android||"-")}</p>
+   <p class="info">Kamera: ${aman(hp.camera||"-")}</p>
+   <span class="tag ${warna}">
+    Status: ${aman(hp.compatibility||"Belum diuji")}
+   </span>
+   <p class="info">${aman(hp.notes||"Belum ada catatan.")}</p>
+  </div>
+ `;
+}
+
+function aman(value){
+ const div=document.createElement("div");
+ div.textContent=String(value??"");
+ return div.innerHTML;
+}
+</script>
+</body>
+</html>
+
 </body>
 </html>
