@@ -87,7 +87,39 @@ const firebaseConfig={
 };
 if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
 const db=firebase.firestore();
-let semuaGcam=[],semuaConfig=[];
+let semuaGcam=[],semuaConfig=[],semuaPerangkat=[];
+
+function muatPilihanPerangkat(){
+ const merekSelect=$("merek");
+ const datalist=$("daftarModelHP");
+
+ const merekLama=merekSelect.value;
+ merekSelect.innerHTML='<option value="">Semua Merek</option>';
+
+ const merekUnik=[...new Set(
+  semuaPerangkat.map(d=>String(d.brand||"").trim()).filter(Boolean)
+ )].sort();
+
+ merekUnik.forEach(merek=>{
+  const option=document.createElement("option");
+  option.value=merek;
+  option.textContent=merek;
+  merekSelect.appendChild(option);
+ });
+
+ if(merekUnik.includes(merekLama)){
+  merekSelect.value=merekLama;
+ }
+
+ datalist.innerHTML="";
+
+ semuaPerangkat.forEach(d=>{
+  const option=document.createElement("option");
+  option.value=d.model||"";
+  if(d.brand)option.label=d.brand;
+  datalist.appendChild(option);
+ });
+}
 
 const $=id=>document.getElementById(id);
 function el(tag,text,cls){
