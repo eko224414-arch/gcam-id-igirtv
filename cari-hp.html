@@ -288,6 +288,36 @@ function tampilkan(){
  renderDetailPerangkat();
  renderGcam();
  renderConfig();
+
+ const device=selectedDevice();
+
+ if(!device.modelN) return;
+
+ const jumlahGcam=semuaGcam.filter(x=>
+  compatibleGcam(x,device)
+ ).length;
+
+ const jumlahConfig=semuaConfig.filter(x=>
+  compatibleConfig(x,device)
+ ).length;
+
+ const area=$("detailPerangkat");
+
+ const statistik=el("div",null,"card");
+
+ statistik.appendChild(el(
+  "h3","📊 Ketersediaan untuk "+device.model
+ ));
+
+ statistik.appendChild(el(
+  "span","📸 "+jumlahGcam+" GCam tersedia","tag"
+ ));
+
+ statistik.appendChild(el(
+  "span","⚙️ "+jumlahConfig+" Config XML tersedia","tag"
+ ));
+
+ area.appendChild(statistik);
 }
 async function muatData(){
  $("status").textContent="Memuat data GCam dan Config...";
