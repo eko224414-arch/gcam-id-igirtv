@@ -232,7 +232,11 @@ function tampilkan(){renderGcam();renderConfig();}
 async function muatData(){
  $("status").textContent="Memuat data GCam dan Config...";
  try{
-  const results=await Promise.all([db.collection("gcam").get(),db.collection("config").get()]);
+const results=await Promise.all([
+ db.collection("gcam").get(),
+ db.collection("config").get(),
+ db.collection("devices").get()
+]);
   semuaGcam=results[0].docs.map(d=>({...d.data(),id:d.id}));
   semuaConfig=results[1].docs.map(d=>({...d.data(),id:d.id}));
   tampilkan();
