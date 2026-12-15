@@ -238,8 +238,10 @@ const results=await Promise.all([
  db.collection("devices").get()
 ]);
   semuaGcam=results[0].docs.map(d=>({...d.data(),id:d.id}));
-  semuaConfig=results[1].docs.map(d=>({...d.data(),id:d.id}));
-  tampilkan();
+semuaConfig=results[1].docs.map(d=>({...d.data(),id:d.id}));
+semuaPerangkat=results[2].docs.map(d=>({...d.data(),id:d.id}));
+muatPilihanPerangkat();
+tampilkan();
   $("status").textContent="Data berhasil dimuat. Hasil rekomendasi mengikuti informasi kompatibilitas yang diisi admin.";
  }catch(error){
   $("status").textContent="Gagal memuat data: "+error.message;
