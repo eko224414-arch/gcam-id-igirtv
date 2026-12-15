@@ -114,7 +114,7 @@ button{border:0;padding:12px 16px;border-radius:10px;background:#2563eb;color:wh
 const firebaseConfig={apiKey:"AIzaSyB5CYRgzqY9ozduh4B25709CIhpcIp4Rgg",authDomain:"gcam-id-igirtv.firebaseapp.com",projectId:"gcam-id-igirtv",storageBucket:"gcam-id-igirtv.firebasestorage.app",messagingSenderId:"1051299375221",appId:"1:1051299375221:web:23c746ee611724cf9fb03c",measurementId:"G-MW1QRX6HPM"};
 if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.firestore(),ADMIN_UID="MShiCwciTwgQObJJS365MNErSwW2";
-let sedangEdit=null,koleksiEdit=null,semuaEvents=[];
+let sedangEdit=null,koleksiEdit=null,semuaEvents=[],semuaLaporan=[];
 const $=id=>document.getElementById(id),fmt=n=>(Number(n)||0).toLocaleString("id-ID");
 auth.onAuthStateChanged(async user=>{
  if(user&&user.uid===ADMIN_UID){
