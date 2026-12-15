@@ -50,8 +50,15 @@ footer{text-align:center;padding:25px;color:#888;font-size:12px}
 </select>
 
 <label for="cari">Masukkan Tipe HP</label>
-<input id="cari" type="search" placeholder="Contoh: Realme 5, Redmi Note 8...">
+<input id="cari" type="search"
+list="daftarModelHP"
+placeholder="Contoh: Realme 5, Redmi Note 8...">
+
+<datalist id="daftarModelHP"></datalist>
+
 <div id="status" class="notice">Menghubungkan ke Firebase...</div>
+
+<div id="detailPerangkat"></div>
 
 <section class="section">
 <h3>📸 Rekomendasi Aplikasi GCam</h3>
