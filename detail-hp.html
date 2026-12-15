@@ -128,6 +128,7 @@ if(!deviceId){
  muatDetailHP();
 }
 
+
 async function muatDetailHP(){
  try{
   const doc=await db.collection("devices").doc(deviceId).get();
@@ -141,12 +142,29 @@ async function muatDetailHP(){
 
   tampilkanDetailHP(hp);
 
-  statusArea.textContent="Data perangkat berhasil dimuat.";
+  const [gcamDocs,configDocs]=await Promise.all([
+   db.collection("gcam").get(),
+   db.collection("config").get()
+  ]);
+
+  const semuaGcam=gcamDocs.docs.map(d=>({
+   ...d.data(),id:d.id
+  }));
+
+  const semuaConfig=configDocs.docs.map(d=>({
+   ...d.data(),id:d.id
+  }));
+
+  tampilkanRekomendasi(hp,semuaGcam,semuaConfig);
+
+  statusArea.textContent="Data perangkat dan rekomendasi berhasil dimuat.";
+
  }catch(error){
   console.error(error);
   statusArea.textContent="Gagal memuat data perangkat.";
  }
 }
+
 
 function tampilkanDetailHP(hp){
  const area=document.getElementById("detailHP");
