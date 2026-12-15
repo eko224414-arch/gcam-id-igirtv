@@ -1,300 +1,805 @@
+
 <!DOCTYPE html>
-<html lang="id"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#2563eb"><title>Admin GCAM ID - IGir TV | Tahap 9</title>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2563eb">
+<title>Admin GCAM ID - IGir TV | Tahap 11</title>
+
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172033}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172033}
 header{background:linear-gradient(135deg,#172554,#2563eb);color:white;padding:20px;text-align:center}
-.container{max-width:1000px;margin:20px auto;padding:15px}.card{background:white;padding:18px;border-radius:16px;margin-bottom:18px;box-shadow:0 3px 12px #00000010}
-h2{color:#1e3a8a;margin-top:0}h3{color:#243b70}input,textarea,select{width:100%;padding:13px;margin:7px 0 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px}textarea{min-height:85px}
-button{border:0;padding:12px 16px;border-radius:10px;background:#2563eb;color:white;font-weight:bold;font-size:14px;cursor:pointer;margin:4px 3px 4px 0}button.gray{background:#475569}button.danger{background:#dc2626}
-.status,.hint{font-size:13px;color:#64748b;overflow-wrap:anywhere}#dashboard{display:none}.item{border:1px solid #e2e8f0;padding:15px;border-radius:12px;margin:12px 0;overflow-wrap:anywhere}.item p{margin:7px 0;font-size:13px;line-height:1.5}.hint{margin-top:-7px;margin-bottom:10px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stats.four{grid-template-columns:repeat(4,1fr)}
-.stat{background:#eff6ff;border-radius:12px;padding:14px;text-align:center;font-size:13px}.stat b{display:block;font-size:25px;color:#1d4ed8;margin-top:7px;overflow-wrap:anywhere}
-.popular{padding:10px;border-bottom:1px solid #e2e8f0;font-size:14px;line-height:1.5}.bar-wrap{margin:13px 0}.bar-label{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:5px}.bar-track{height:14px;background:#e8edf6;border-radius:20px;overflow:hidden}.bar{height:100%;border-radius:20px;background:linear-gradient(90deg,#2563eb,#7c3aed)}
-.analytics-note{background:#fff7e6;border:1px solid #f5d58a;padding:11px;border-radius:10px;font-size:12px;line-height:1.5;color:#76520b}.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.event{padding:11px 0;border-bottom:1px solid #e2e8f0;font-size:13px;line-height:1.5}.event:last-child{border-bottom:0}.event b{color:#1e3a8a} .report-card{
- border:1px solid #dbe4f0;
- padding:14px;
- border-radius:12px;
- margin:12px 0;
- overflow-wrap:anywhere;
-}
+.container{max-width:1000px;margin:20px auto;padding:15px}
+.card{background:white;padding:18px;border-radius:16px;margin-bottom:18px;box-shadow:0 3px 12px #00000010}
+h2{color:#1e3a8a;margin-top:0}
+h3{color:#243b70}
+input,textarea,select{width:100%;padding:13px;margin:7px 0 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px}
+textarea{min-height:85px}
+button{border:0;padding:12px 16px;border-radius:10px;background:#2563eb;color:white;font-weight:bold;font-size:14px;cursor:pointer;margin:4px 3px 4px 0}
+button.gray{background:#475569}
+button.danger{background:#dc2626}
+.status,.hint{font-size:13px;color:#64748b;overflow-wrap:anywhere}
+#dashboard{display:none}
+.item{border:1px solid #e2e8f0;padding:15px;border-radius:12px;margin:12px 0;overflow-wrap:anywhere}
+.item p{margin:7px 0;font-size:13px;line-height:1.5}
+.hint{margin-top:-7px;margin-bottom:10px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stats.four{grid-template-columns:repeat(4,1fr)}
+.stat{background:#eff6ff;border-radius:12px;padding:14px;text-align:center;font-size:13px}
+.stat b{display:block;font-size:25px;color:#1d4ed8;margin-top:7px;overflow-wrap:anywhere}
+.popular{padding:10px;border-bottom:1px solid #e2e8f0;font-size:14px;line-height:1.5}
+.bar-wrap{margin:13px 0}
+.bar-label{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:5px}
+.bar-track{height:14px;background:#e8edf6;border-radius:20px;overflow:hidden}
+.bar{height:100%;border-radius:20px;background:linear-gradient(90deg,#2563eb,#7c3aed)}
+.analytics-note{background:#fff7e6;border:1px solid #f5d58a;padding:11px;border-radius:10px;font-size:12px;line-height:1.5;color:#76520b}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.event{padding:11px 0;border-bottom:1px solid #e2e8f0;font-size:13px;line-height:1.5}
+.event:last-child{border-bottom:0}
+.event b{color:#1e3a8a}
+.report-card{border:1px solid #dbe4f0;padding:14px;border-radius:12px;margin:12px 0;overflow-wrap:anywhere}
 .report-card p{font-size:13px;line-height:1.55;margin:7px 0}
 .report-meta{color:#64748b;font-size:12px}
-.report-message{
- white-space:pre-wrap;
- background:#f8fafc;
- padding:10px;
- border-radius:9px;
-}
-.report-actions{
- display:flex;
- gap:6px;
- flex-wrap:wrap;
- align-items:center;
-}
+.report-message{white-space:pre-wrap;background:#f8fafc;padding:10px;border-radius:9px}
+.report-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .report-actions select{max-width:190px;margin:4px 0}
-@media(max-width:700px){.row{grid-template-columns:1fr}.stats,.stats.four{grid-template-columns:repeat(2,1fr)}}@media(max-width:380px){.stats,.stats.four{grid-template-columns:1fr}}
-</style></head><body>
-<header><h2 style="color:white;margin:0">GCAM ID</h2><p>Admin Panel - IGir TV · Tahap 9 Analitik Riwayat</p></header>
+.report-card details{margin:10px 0}
+.report-card summary{cursor:pointer;color:#2563eb;font-weight:bold;font-size:13px}
+.report-empty{padding:15px;text-align:center;color:#64748b;font-size:13px}
+@media(max-width:700px){
+ .row{grid-template-columns:1fr}
+ .stats,.stats.four{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:380px){
+ .stats,.stats.four{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2 style="color:white;margin:0">GCAM ID</h2>
+<p>Admin Panel - IGir TV · Tahap 11</p>
+</header>
+
 <div class="container">
-<section id="login" class="card"><h2>Login Admin</h2><input id="email" type="email" placeholder="Email Admin" autocomplete="username"><input id="password" type="password" placeholder="Password" autocomplete="current-password"><button onclick="login()">Masuk</button><p id="pesanLogin" class="status"></p></section>
+
+<section id="login" class="card">
+<h2>Login Admin</h2>
+<input id="email" type="email" placeholder="Email Admin" autocomplete="username">
+<input id="password" type="password" placeholder="Password" autocomplete="current-password">
+<button onclick="login()">Masuk</button>
+<p id="pesanLogin" class="status"></p>
+</section>
+
 <section id="dashboard">
-<div class="card"><div class="section-head"><div><h2 style="margin-bottom:5px">Dashboard Admin</h2><p class="status">Kelola katalog dan pantau performa GCAM ID.</p></div><button class="danger" onclick="logout()">Logout</button></div></div>
+
+<div class="card">
+<div class="section-head">
+<div>
+<h2 style="margin-bottom:5px">Dashboard Admin</h2>
+<p class="status">Kelola katalog dan pantau performa GCAM ID.</p>
+</div>
+<button class="danger" onclick="logout()">Logout</button>
+</div>
+</div>
+
+<!-- MANAJEMEN LAPORAN -->
+
 <div class="card" id="reportsSection">
- <div class="section-head">
-  <div>
-   <h2>Laporan & Request Pengguna</h2>
-   <p class="status">Kelola laporan dan permintaan pengguna GCAM ID.</p>
-  </div>
-  <button class="gray" onclick="muatLaporan()">Muat Ulang</button>
- </div>
 
- <div class="stats">
-  <div class="stat">Total laporan<b id="reportTotal">—</b></div>
-  <div class="stat">Menunggu<b id="reportWaiting">—</b></div>
-  <div class="stat">Diproses<b id="reportProcessing">—</b></div>
- </div>
+<div class="section-head">
+<div>
+<h2>Laporan & Request Pengguna</h2>
+<p class="status">Kelola laporan dan permintaan pengguna GCAM ID.</p>
+</div>
+<button class="gray" onclick="muatLaporan()">Muat Ulang</button>
+</div>
 
- <div class="row">
-  <div>
-   <label>Filter kategori</label>
-   <select id="reportCategoryFilter" onchange="renderLaporan()">
-    <option value="all">Semua kategori</option>
-    <option>Link APK Rusak</option>
-    <option>Link XML Rusak</option>
-    <option>Request GCam</option>
-    <option>Request Config</option>
-    <option>Saran</option>
-    <option>Lainnya</option>
-   </select>
-  </div>
-  <div>
-   <label>Filter status</label>
-   <select id="reportStatusFilter" onchange="renderLaporan()">
-    <option value="all">Semua status</option>
-    <option>Menunggu</option>
-    <option>Diproses</option>
-    <option>Selesai</option>
-   </select>
-  </div>
- </div>
+<div class="stats four">
+<div class="stat">Total laporan<b id="reportTotal">—</b></div>
+<div class="stat">Menunggu<b id="reportWaiting">—</b></div>
+<div class="stat">Diproses<b id="reportProcessing">—</b></div>
+<div class="stat">Selesai<b id="reportDone">—</b></div>
+</div>
 
- 
-<p id="reportStatus" class="status">Menunggu data laporan...</p>
+<label for="reportSearch">Cari laporan</label>
+<input id="reportSearch" type="search"
+placeholder="Cari perangkat, kategori, pesan, atau UID..."
+oninput="renderLaporan()">
 
-<label>Filter Kategori Laporan</label>
+<div class="row">
+<div>
+<label for="reportCategoryFilter">Filter kategori</label>
 <select id="reportCategoryFilter" onchange="renderLaporan()">
-  <option value="all">Semua Kategori</option>
-  <option value="Link APK Rusak">Link APK Rusak</option>
-  <option value="Link XML Rusak">Link XML Rusak</option>
-  <option value="Request GCam">Request GCam</option>
-  <option value="Request Config">Request Config</option>
-  <option value="Saran">Saran</option>
-  <option value="Lainnya">Lainnya</option>
+<option value="all">Semua kategori</option>
+<option value="Link APK Rusak">Link APK Rusak</option>
+<option value="Link XML Rusak">Link XML Rusak</option>
+<option value="Request GCam">Request GCam</option>
+<option value="Request Config">Request Config</option>
+<option value="Saran">Saran</option>
+<option value="Lainnya">Lainnya</option>
 </select>
+</div>
 
-<label>Filter Status Laporan</label>
+<div>
+<label for="reportStatusFilter">Filter status</label>
 <select id="reportStatusFilter" onchange="renderLaporan()">
-  <option value="all">Semua Status</option>
-  <option value="Menunggu">Menunggu</option>
-  <option value="Diproses">Diproses</option>
-  <option value="Selesai">Selesai</option>
+<option value="all">Semua status</option>
+<option value="Menunggu">Menunggu</option>
+<option value="Diproses">Diproses</option>
+<option value="Selesai">Selesai</option>
 </select>
+</div>
+</div>
 
+<p id="reportStatus" class="status">Menunggu data laporan...</p>
 <div id="reportList"></div>
 
 </div>
- <div class="card"><div class="section-head"><h2>Ringkasan Analitik</h2><button class="gray" onclick="muatSemuaAnalitik()">Refresh Semua Data</button></div>
+
+<!-- RINGKASAN ANALITIK -->
+
+<div class="card">
+<div class="section-head">
+<h2>Ringkasan Analitik</h2>
+<button class="gray" onclick="muatSemuaAnalitik()">Refresh Semua Data</button>
+</div>
+
 <div class="stats four">
-<div class="stat">Total klik download<b id="totalClicks">—</b></div><div class="stat">Klik APK<b id="apkClicks">—</b></div><div class="stat">Klik Config XML<b id="xmlClicks">—</b></div><div class="stat">Total konten<b id="totalContent">—</b></div>
-<div class="stat">Dokumen profil<b id="totalProfiles">—</b></div><div class="stat">Total ulasan<b id="totalReviews">—</b></div><div class="stat">Total favorit<b id="totalFavorites">—</b></div><div class="stat">Riwayat klik<b id="totalEvents">—</b></div></div>
-<p id="statsStatus" class="status">Menunggu data...</p><div class="analytics-note">Download menghitung klik tombol, bukan bukti file berhasil diunduh. Satu event dicatat setiap klik download. Dokumen profil adalah profil yang tersimpan di Firestore, bukan jumlah pasti seluruh akun Firebase Authentication.</div></div>
-<div class="card"><h2>Perbandingan Download</h2><p class="status">Perbandingan total klik APK dan Config XML dari statistik agregat.</p><div id="downloadChart"><p class="status">Memuat grafik...</p></div></div>
-<div class="card"><h2>Grafik Download Harian</h2><p class="status">Jumlah event klik dalam 7 hari terakhir.</p><div id="dailyChart" class="status">Memuat grafik harian...</div></div>
-<div class="card"><h2>Grafik Download Bulanan</h2><p class="status">Jumlah event klik dalam 6 bulan terakhir.</p><div id="monthlyChart" class="status">Memuat grafik bulanan...</div></div>
-<div class="card"><h2>10 Konten Paling Populer</h2><p class="status">Berdasarkan jumlah event pada riwayat klik.</p><div id="popularList" class="status">Memuat statistik...</div></div>
-<div class="card"><div class="section-head"><h2>Riwayat Download Terbaru</h2><button class="gray" onclick="muatRiwayat()">Muat Ulang Riwayat</button></div>
-<label>Filter jenis download</label><select id="eventFilter" onchange="renderRecentEvents()"><option value="all">Semua jenis</option><option value="gcam">APK GCam</option><option value="config">Config XML</option></select>
-<div id="recentEvents" class="status">Memuat riwayat...</div></div>
-<div class="card"><h2>Tambah / Edit Data</h2>
-<label>Jenis Data</label><select id="jenis" onchange="ubahForm();muatData()"><option value="gcam">Aplikasi GCam</option><option value="config">Config XML</option></select>
-<label>Nama GCam / Config</label><input id="nama" placeholder="Nama GCam / Config">
-<div class="row"><div><label>Versi</label><input id="versi" placeholder="Contoh: 9.2"></div><div><label>Developer / Perangkat</label><input id="developer" placeholder="Nama developer"></div></div>
-<label>Deskripsi</label><textarea id="deskripsi" placeholder="Deskripsi singkat"></textarea><label>Link Download</label><input id="link" type="url" placeholder="https://...">
-<div id="fiturFields"><hr><h3>Informasi Detail GCam</h3><label>Fitur utama</label><textarea id="fitur" placeholder="HDR+, Night Sight, Portrait"></textarea>
-<label>Merek HP kompatibel</label><input id="merekHp" placeholder="Realme, Xiaomi, Samsung"><p class="hint">Pisahkan beberapa merek dengan koma.</p>
-<label>Model HP kompatibel</label><textarea id="modelHp" placeholder="Realme 5, Redmi Note 8, Samsung A52"></textarea><p class="hint">Isi perangkat yang sudah diuji atau diketahui kompatibel.</p>
-<label><input id="terbaru" type="checkbox" style="width:auto;margin-right:8px">Tandai sebagai Versi Terbaru</label>
-<label>Riwayat Update</label><textarea id="riwayat" placeholder="versi | tanggal | catatan"></textarea><p class="hint">Satu update per baris. Contoh: 9.2 | 14-12-2026 | Perbaikan stabilitas</p></div>
-<button onclick="simpanData()">Simpan Data</button><button class="gray" onclick="batalEdit()">Batal Edit</button><p id="pesan" class="status"></p></div>
-<div class="card"><h2>Data Tersimpan</h2><button onclick="muatData()">Muat Ulang</button><div id="daftarData">Menunggu data...</div></div>
-</section></div>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<div class="stat">Total klik download<b id="totalClicks">—</b></div>
+<div class="stat">Klik APK<b id="apkClicks">—</b></div>
+<div class="stat">Klik Config XML<b id="xmlClicks">—</b></div>
+<div class="stat">Total konten<b id="totalContent">—</b></div>
+<div class="stat">Dokumen profil<b id="totalProfiles">—</b></div>
+<div class="stat">Total ulasan<b id="totalReviews">—</b></div>
+<div class="stat">Total favorit<b id="totalFavorites">—</b></div>
+<div class="stat">Riwayat klik<b id="totalEvents">—</b></div>
+</div>
+
+<p id="statsStatus" class="status">Menunggu data...</p>
+
+<div class="analytics-note">
+Download menghitung klik tombol, bukan bukti file berhasil diunduh.
+Satu event dicatat setiap klik download.
+Dokumen profil adalah profil yang tersimpan di Firestore, bukan jumlah pasti seluruh akun Firebase Authentication.
+</div>
+</div>
+
+<div class="card">
+<h2>Perbandingan Download</h2>
+<p class="status">Perbandingan total klik APK dan Config XML dari statistik agregat.</p>
+<div id="downloadChart"><p class="status">Memuat grafik...</p></div>
+</div>
+
+<div class="card">
+<h2>Grafik Download Harian</h2>
+<p class="status">Jumlah event klik dalam 7 hari terakhir.</p>
+<div id="dailyChart" class="status">Memuat grafik harian...</div>
+</div>
+
+<div class="card">
+<h2>Grafik Download Bulanan</h2>
+<p class="status">Jumlah event klik dalam 6 bulan terakhir.</p>
+<div id="monthlyChart" class="status">Memuat grafik bulanan...</div>
+</div>
+
+<div class="card">
+<h2>10 Konten Paling Populer</h2>
+<p class="status">Berdasarkan jumlah event pada riwayat klik.</p>
+<div id="popularList" class="status">Memuat statistik...</div>
+</div>
+
+<div class="card">
+<div class="section-head">
+<h2>Riwayat Download Terbaru</h2>
+<button class="gray" onclick="muatRiwayat()">Muat Ulang Riwayat</button>
+</div>
+
+<label>Filter jenis download</label>
+<select id="eventFilter" onchange="renderRecentEvents()">
+<option value="all">Semua jenis</option>
+<option value="gcam">APK GCam</option>
+<option value="config">Config XML</option>
+</select>
+
+<div id="recentEvents" class="status">Memuat riwayat...</div>
+</div>
+
+<!-- TAMBAH DAN EDIT DATA -->
+
+<div class="card">
+<h2>Tambah / Edit Data</h2>
+
+<label>Jenis Data</label>
+<select id="jenis" onchange="ubahForm();muatData()">
+<option value="gcam">Aplikasi GCam</option>
+<option value="config">Config XML</option>
+</select>
+
+<label>Nama GCam / Config</label>
+<input id="nama" placeholder="Nama GCam / Config">
+
+<div class="row">
+<div>
+<label>Versi</label>
+<input id="versi" placeholder="Contoh: 9.2">
+</div>
+<div>
+<label>Developer / Perangkat</label>
+<input id="developer" placeholder="Nama developer">
+</div>
+</div>
+
+<label>Deskripsi</label>
+<textarea id="deskripsi" placeholder="Deskripsi singkat"></textarea>
+
+<label>Link Download</label>
+<input id="link" type="url" placeholder="https://...">
+
+<div id="fiturFields">
+<hr>
+<h3>Informasi Detail GCam</h3>
+
+<label>Fitur utama</label>
+<textarea id="fitur" placeholder="HDR+, Night Sight, Portrait"></textarea>
+
+<label>Merek HP kompatibel</label>
+<input id="merekHp" placeholder="Realme, Xiaomi, Samsung">
+<p class="hint">Pisahkan beberapa merek dengan koma.</p>
+
+<label>Model HP kompatibel</label>
+<textarea id="modelHp" placeholder="Realme 5, Redmi Note 8, Samsung A52"></textarea>
+<p class="hint">Isi perangkat yang sudah diuji atau diketahui kompatibel.</p>
+
+<label>
+<input id="terbaru" type="checkbox" style="width:auto;margin-right:8px">
+Tandai sebagai Versi Terbaru
+</label>
+
+<label>Riwayat Update</label>
+<textarea id="riwayat" placeholder="versi | tanggal | catatan"></textarea>
+<p class="hint">Satu update per baris. Contoh: 9.2 | 14-12-2026 | Perbaikan stabilitas</p>
+</div>
+
+<button onclick="simpanData()">Simpan Data</button>
+<button class="gray" onclick="batalEdit()">Batal Edit</button>
+<p id="pesan" class="status"></p>
+</div>
+
+<div class="card">
+<h2>Data Tersimpan</h2>
+<button onclick="muatData()">Muat Ulang</button>
+<div id="daftarData">Menunggu data...</div>
+</div>
+
+</section>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
 <script>
-const firebaseConfig={apiKey:"AIzaSyB5CYRgzqY9ozduh4B25709CIhpcIp4Rgg",authDomain:"gcam-id-igirtv.firebaseapp.com",projectId:"gcam-id-igirtv",storageBucket:"gcam-id-igirtv.firebasestorage.app",messagingSenderId:"1051299375221",appId:"1:1051299375221:web:23c746ee611724cf9fb03c",measurementId:"G-MW1QRX6HPM"};
+
+const firebaseConfig={
+ apiKey:"AIzaSyB5CYRgzqY9ozduh4B25709CIHpcIp4Rgg",
+ authDomain:"gcam-id-igirtv.firebaseapp.com",
+ projectId:"gcam-id-igirtv",
+ storageBucket:"gcam-id-igirtv.firebasestorage.app",
+ messagingSenderId:"1051299375221",
+ appId:"1:1051299375221:web:23c746ee611724cf9fb03c",
+ measurementId:"G-MW1QRX6HPM"
+};
+
 if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth(),db=firebase.firestore(),ADMIN_UID="MShiCwciTwgQObJJS365MNErSwW2";
-let sedangEdit=null,koleksiEdit=null,semuaEvents=[],semuaLaporan=[];
-const $=id=>document.getElementById(id),fmt=n=>(Number(n)||0).toLocaleString("id-ID");
+
+const auth=firebase.auth();
+const db=firebase.firestore();
+const ADMIN_UID="MShiCwciTwgQObJJS365MNErSwW2";
+
+let sedangEdit=null;
+let koleksiEdit=null;
+let semuaEvents=[];
+let semuaLaporan=[];
+
+const $=id=>document.getElementById(id);
+const fmt=n=>(Number(n)||0).toLocaleString("id-ID");
+
+/* LOGIN ADMIN */
+
 auth.onAuthStateChanged(async user=>{
  if(user&&user.uid===ADMIN_UID){
-  $("login").style.display="none";$("dashboard").style.display="block";
+  $("login").style.display="none";
+  $("dashboard").style.display="block";
+
   await muatSemuaAnalitik();
-await muatRiwayat();
-await muatLaporan();
-muatData();
+  await muatRiwayat();
+  await muatLaporan();
+  await muatData();
+
  }else{
-  $("login").style.display="block";$("dashboard").style.display="none";
-  if(user){$("pesanLogin").textContent="Akun ini tidak memiliki akses Admin.";await auth.signOut();}
+  $("login").style.display="block";
+  $("dashboard").style.display="none";
+
+  if(user){
+   $("pesanLogin").textContent="Akun ini tidak memiliki akses Admin.";
+   await auth.signOut();
+  }
  }
 });
-function login(){const email=$("email").value.trim(),password=$("password").value;$("pesanLogin").textContent="Sedang masuk...";auth.signInWithEmailAndPassword(email,password).catch(e=>$("pesanLogin").textContent="Login gagal: "+e.message);}
-function logout(){auth.signOut();}
-function ubahForm(){const g=$("jenis").value==="gcam";$("developer").placeholder=g?"Nama Developer":"Nama Perangkat";$("versi").placeholder=g?"Versi GCam":"Versi GCam yang digunakan";$("fiturFields").style.display=g?"block":"none";}
-function splitCsv(v){return v.split(",").map(x=>x.trim()).filter(Boolean);}
-function parseHistory(v){return v.split(/\r?\n/).map(s=>s.trim()).filter(Boolean).map(line=>{const p=line.split("|").map(x=>x.trim());return{versi:p[0]||"",tanggal:p[1]||"",catatan:p.slice(2).join(" | ")||""};});}
-function historyText(arr){return Array.isArray(arr)?arr.map(x=>[x.versi||"",x.tanggal||"",x.catatan||""].join(" | ")).join("\n"):"";}
+
+function login(){
+ const email=$("email").value.trim();
+ const password=$("password").value;
+
+ $("pesanLogin").textContent="Sedang masuk...";
+
+ auth.signInWithEmailAndPassword(email,password)
+ .catch(e=>{
+  $("pesanLogin").textContent="Login gagal: "+e.message;
+ });
+}
+
+function logout(){
+ auth.signOut();
+}
+
+/* FORM DATA */
+
+function ubahForm(){
+ const g=$("jenis").value==="gcam";
+
+ $("developer").placeholder=g?"Nama Developer":"Nama Perangkat";
+ $("versi").placeholder=g?"Versi GCam":"Versi GCam yang digunakan";
+ $("fiturFields").style.display=g?"block":"none";
+}
+
+function splitCsv(v){
+ return v.split(",").map(x=>x.trim()).filter(Boolean);
+}
+
+function parseHistory(v){
+ return v.split(/\r?\n/)
+ .map(s=>s.trim())
+ .filter(Boolean)
+ .map(line=>{
+  const p=line.split("|").map(x=>x.trim());
+  return{
+   versi:p[0]||"",
+   tanggal:p[1]||"",
+   catatan:p.slice(2).join(" | ")||""
+  };
+ });
+}
+
+function historyText(arr){
+ return Array.isArray(arr)
+ ?arr.map(x=>[x.versi||"",x.tanggal||"",x.catatan||""].join(" | ")).join("\n")
+ :"";
+}
+
+/* ANALITIK */
 
 async function muatSemuaAnalitik(){
+
  $("statsStatus").textContent="Memuat analitik...";
+
  try{
-  const r=await Promise.all([db.collection("downloadStats").get(),db.collection("gcam").get(),db.collection("config").get(),db.collection("profiles").get(),db.collection("reviews").get(),db.collection("favorites").get()]);
+
+  const r=await Promise.all([
+   db.collection("downloadStats").get(),
+   db.collection("gcam").get(),
+   db.collection("config").get(),
+   db.collection("profiles").get(),
+   db.collection("reviews").get(),
+   db.collection("favorites").get()
+  ]);
+
   const [downloads,gcams,configs,profiles,reviews,favorites]=r;
+
   let total=0,apk=0,xml=0,rows=[];
-  downloads.forEach(doc=>{const d=doc.data(),count=Math.max(0,Number(d.count)||0),type=d.type||"";total+=count;if(type==="gcam")apk+=count;if(type==="config")xml+=count;rows.push({name:d.name||doc.id,count,type});});
+
+  downloads.forEach(doc=>{
+   const d=doc.data();
+   const count=Math.max(0,Number(d.count)||0);
+   const type=d.type||"";
+
+   total+=count;
+
+   if(type==="gcam")apk+=count;
+   if(type==="config")xml+=count;
+
+   rows.push({
+    name:d.name||doc.id,
+    count,
+    type
+   });
+  });
+
   rows.sort((a,b)=>b.count-a.count);
-  $("totalClicks").textContent=fmt(total);$("apkClicks").textContent=fmt(apk);$("xmlClicks").textContent=fmt(xml);
-  $("totalContent").textContent=fmt(gcams.size+configs.size);$("totalProfiles").textContent=fmt(profiles.size);$("totalReviews").textContent=fmt(reviews.size);$("totalFavorites").textContent=fmt(favorites.size);
-  renderChart(apk,xml);renderPopular(rows);
-  $("statsStatus").textContent="Analitik berhasil dimuat · "+new Date().toLocaleString("id-ID");
+
+  $("totalClicks").textContent=fmt(total);
+  $("apkClicks").textContent=fmt(apk);
+  $("xmlClicks").textContent=fmt(xml);
+  $("totalContent").textContent=fmt(gcams.size+configs.size);
+  $("totalProfiles").textContent=fmt(profiles.size);
+  $("totalReviews").textContent=fmt(reviews.size);
+  $("totalFavorites").textContent=fmt(favorites.size);
+
+  renderChart(apk,xml);
+  renderPopular(rows);
+
+  $("statsStatus").textContent=
+   "Analitik berhasil dimuat · "+new Date().toLocaleString("id-ID");
+
  }catch(e){
-  ["totalClicks","apkClicks","xmlClicks","totalContent","totalProfiles","totalReviews","totalFavorites"].forEach(id=>$(id).textContent="—");
-  $("downloadChart").textContent="Grafik belum dapat dimuat.";$("popularList").textContent="Data analitik gagal dibaca: "+e.message;
-  $("statsStatus").textContent="Periksa Firestore Rules. Admin perlu izin membaca koleksi analitik.";
+
+  [
+   "totalClicks","apkClicks","xmlClicks","totalContent",
+   "totalProfiles","totalReviews","totalFavorites"
+  ].forEach(id=>$(id).textContent="—");
+
+  $("downloadChart").textContent="Grafik belum dapat dimuat.";
+  $("popularList").textContent="Data analitik gagal dibaca: "+e.message;
+
+  $("statsStatus").textContent=
+   "Periksa Firestore Rules. Admin perlu izin membaca koleksi analitik.";
  }
 }
+
 function renderChart(apk,xml){
- const max=Math.max(apk,xml,1);$("downloadChart").innerHTML="";
+
+ const max=Math.max(apk,xml,1);
+ $("downloadChart").innerHTML="";
+
  [["APK",apk],["Config XML",xml]].forEach(([label,value])=>{
-  const w=document.createElement("div");w.className="bar-wrap";
-  const top=document.createElement("div");top.className="bar-label";
-  const n=document.createElement("b");n.textContent=label;const v=document.createElement("span");v.textContent=fmt(value)+" klik";top.append(n,v);
-  const track=document.createElement("div");track.className="bar-track";const bar=document.createElement("div");bar.className="bar";bar.style.width=(value/max*100)+"%";
-  track.append(bar);w.append(top,track);$("downloadChart").append(w);
+
+  const w=document.createElement("div");
+  w.className="bar-wrap";
+
+  const top=document.createElement("div");
+  top.className="bar-label";
+
+  const n=document.createElement("b");
+  n.textContent=label;
+
+  const v=document.createElement("span");
+  v.textContent=fmt(value)+" klik";
+
+  top.append(n,v);
+
+  const track=document.createElement("div");
+  track.className="bar-track";
+
+  const bar=document.createElement("div");
+  bar.className="bar";
+  bar.style.width=(value/max*100)+"%";
+
+  track.append(bar);
+  w.append(top,track);
+  $("downloadChart").append(w);
+
  });
 }
+
 function renderPopular(rows){
- const area=$("popularList");area.innerHTML="";
- if(!rows.length){area.textContent="Belum ada data klik download.";return;}
- rows.slice(0,10).forEach((r,i)=>{const d=document.createElement("div");d.className="popular";d.textContent=(i+1)+". "+r.name+" — "+fmt(r.count)+" klik ("+(r.type==="gcam"?"APK":r.type==="config"?"Config XML":"Lainnya")+")";area.append(d);});
-}
-function timestampDate(ts){if(!ts)return null;if(typeof ts.toDate==="function")return ts.toDate();if(ts instanceof Date)return ts;return null;}
-function eventDateLabel(ts){const d=timestampDate(ts);return d?d.toLocaleString("id-ID"):"Waktu tidak tersedia";}
-function dateKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
-function monthKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");}
-function barList(targetId,items){
- const area=$(targetId);area.innerHTML="";
- if(!items.length){area.textContent="Belum ada data pada periode ini.";return;}
- const max=Math.max(...items.map(x=>x.count),1);
- items.forEach(x=>{
-  const wrap=document.createElement("div");wrap.className="bar-wrap";
-  const label=document.createElement("div");label.className="bar-label";
-  const left=document.createElement("span");left.textContent=x.label;const right=document.createElement("b");right.textContent=fmt(x.count)+" klik";label.append(left,right);
-  const track=document.createElement("div");track.className="bar-track";const bar=document.createElement("div");bar.className="bar";bar.style.width=(x.count/max*100)+"%";track.append(bar);wrap.append(label,track);area.append(wrap);
- });
-}
-function renderTimeCharts(events){
- const now=new Date(),daily=[],monthly=[];
- for(let i=6;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);const key=dateKey(d);daily.push({key,label:d.toLocaleDateString("id-ID",{day:"2-digit",month:"short"}),count:0});}
- for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);const key=monthKey(d);monthly.push({key,label:d.toLocaleDateString("id-ID",{month:"short",year:"2-digit"}),count:0});}
- const dmap=new Map(daily.map(x=>[x.key,x])),mmap=new Map(monthly.map(x=>[x.key,x]));
- events.forEach(e=>{const d=timestampDate(e.clickedAt);if(!d)return;const a=dmap.get(dateKey(d));if(a)a.count++;const m=mmap.get(monthKey(d));if(m)m.count++;});
- barList("dailyChart",daily);barList("monthlyChart",monthly);
-}
-async function muatRiwayat(){
- $("recentEvents").textContent="Memuat riwayat download...";
- try{
-  const snap=await db.collection("downloadEvents").orderBy("clickedAt","desc").limit(200).get();
-  semuaEvents=snap.docs.map(doc=>({id:doc.id,...doc.data()}));
-  $("totalEvents").textContent=fmt(semuaEvents.length);
-  renderTimeCharts(semuaEvents);renderRecentEvents();
- }catch(e){
-  $("recentEvents").textContent="Gagal memuat riwayat: "+e.message+" — pastikan Rules downloadEvents mengizinkan admin membaca koleksi ini.";
-  $("totalEvents").textContent="—";$("dailyChart").textContent="Riwayat belum dapat dibaca.";$("monthlyChart").textContent="Riwayat belum dapat dibaca.";
+
+ const area=$("popularList");
+ area.innerHTML="";
+
+ if(!rows.length){
+  area.textContent="Belum ada data klik download.";
+  return;
  }
-}
-function renderRecentEvents(){
- const area=$("recentEvents"),filter=$("eventFilter").value;area.innerHTML="";
- const rows=semuaEvents.filter(e=>filter==="all"||e.type===filter).slice(0,50);
- if(!rows.length){area.textContent="Belum ada riwayat untuk filter ini.";return;}
- rows.forEach(e=>{
-  const div=document.createElement("div");div.className="event";
-  const title=document.createElement("b");title.textContent=e.name||e.itemId||"Konten tanpa nama";
-  const detail=document.createElement("div");detail.textContent=(e.type==="gcam"?"Download APK":e.type==="config"?"Download Config XML":"Jenis tidak diketahui")+" · "+eventDateLabel(e.clickedAt);
-  const uid=document.createElement("small");uid.className="status";uid.textContent="UID pengguna: "+(e.uid||"tidak tersedia");
-  div.append(title,detail,uid);area.append(div);
+
+ rows.slice(0,10).forEach((r,i)=>{
+
+  const d=document.createElement("div");
+  d.className="popular";
+
+  d.textContent=
+   (i+1)+". "+r.name+" — "+fmt(r.count)+" klik ("+
+   (r.type==="gcam"?"APK":r.type==="config"?"Config XML":"Lainnya")+")";
+
+  area.append(d);
+
  });
 }
-async function simpanData(){
- const jenis=$("jenis").value,nama=$("nama").value.trim(),versi=$("versi").value.trim(),developer=$("developer").value.trim(),deskripsi=$("deskripsi").value.trim(),link=$("link").value.trim(),pesan=$("pesan");
- if(!nama||!link){pesan.textContent="Nama dan link download wajib diisi.";return;}
- try{const u=new URL(link);if(!["http:","https:"].includes(u.protocol))throw 0;}catch(e){pesan.textContent="Link harus berupa URL http:// atau https:// yang valid.";return;}
- const data={nama,deskripsi};
- if(jenis==="gcam"){data.versi=versi;data.developer=developer;data.link_apk=link;data.fitur=$("fitur").value.trim();data.merek_hp=splitCsv($("merekHp").value);data.kompatibel_hp=splitCsv($("modelHp").value);data.terbaru=$("terbaru").checked;data.riwayat_update=parseHistory($("riwayat").value);}
- else{data.perangkat=developer;data.versi_gcam=versi;data.link_xml=link;}
- pesan.textContent="Sedang menyimpan...";
- try{
-  if(sedangEdit&&koleksiEdit===jenis)await db.collection(jenis).doc(sedangEdit).update(data);
-  else{data.createdAt=firebase.firestore.FieldValue.serverTimestamp();await db.collection(jenis).add(data);}
-  pesan.textContent="Berhasil! Data sudah tersimpan.";batalEdit();await muatData();await muatSemuaAnalitik();
- }catch(e){pesan.textContent="Gagal menyimpan: "+e.message;}
-}/* TAHAP 10B - MANAJEMEN LAPORAN */
 
-async function muatLaporan(){
- const status=$("reportStatus");
- status.textContent="Memuat laporan...";
- try{
-  const snap=await db.collection("reports")
-   .orderBy("createdAt","desc").limit(300).get();
+/* GRAFIK WAKTU */
 
-  semuaLaporan=snap.docs.map(doc=>({
-   id:doc.id,...doc.data()
+function timestampDate(ts){
+ if(!ts)return null;
+ if(typeof ts.toDate==="function")return ts.toDate();
+ if(ts instanceof Date)return ts;
+ return null;
+}
+
+function eventDateLabel(ts){
+ const d=timestampDate(ts);
+ return d?d.toLocaleString("id-ID"):"Waktu tidak tersedia";
+}
+
+function dateKey(d){
+ return d.getFullYear()+"-"+
+ String(d.getMonth()+1).padStart(2,"0")+"-"+
+ String(d.getDate()).padStart(2,"0");
+}
+
+function monthKey(d){
+ return d.getFullYear()+"-"+
+ String(d.getMonth()+1).padStart(2,"0");
+}
+
+function barList(targetId,items){
+
+ const area=$(targetId);
+ area.innerHTML="";
+
+ if(!items.length){
+  area.textContent="Belum ada data pada periode ini.";
+  return;
+ }
+
+ const max=Math.max(...items.map(x=>x.count),1);
+
+ items.forEach(x=>{
+
+  const wrap=document.createElement("div");
+  wrap.className="bar-wrap";
+
+  const label=document.createElement("div");
+  label.className="bar-label";
+
+  const left=document.createElement("span");
+  left.textContent=x.label;
+
+  const right=document.createElement("b");
+  right.textContent=fmt(x.count)+" klik";
+
+  label.append(left,right);
+
+  const track=document.createElement("div");
+  track.className="bar-track";
+
+  const bar=document.createElement("div");
+  bar.className="bar";
+  bar.style.width=(x.count/max*100)+"%";
+
+  track.append(bar);
+  wrap.append(label,track);
+  area.append(wrap);
+
+ });
+}
+
+function renderTimeCharts(events){
+
+ const now=new Date();
+ const daily=[];
+ const monthly=[];
+
+ for(let i=6;i>=0;i--){
+
+  const d=new Date(
+   now.getFullYear(),
+   now.getMonth(),
+   now.getDate()-i
+  );
+
+  daily.push({
+   key:dateKey(d),
+   label:d.toLocaleDateString("id-ID",{day:"2-digit",month:"short"}),
+   count:0
+  });
+ }
+
+ for(let i=5;i>=0;i--){
+
+  const d=new Date(now.getFullYear(),now.getMonth()-i,1);
+
+  monthly.push({
+   key:monthKey(d),
+   label:d.toLocaleDateString("id-ID",{month:"short",year:"2-digit"}),
+   count:0
+  });
+ }
+
+ const dmap=new Map(daily.map(x=>[x.key,x]));
+ const mmap=new Map(monthly.map(x=>[x.key,x]));
+
+ events.forEach(e=>{
+
+  const d=timestampDate(e.clickedAt);
+  if(!d)return;
+
+  const a=dmap.get(dateKey(d));
+  if(a)a.count++;
+
+  const m=mmap.get(monthKey(d));
+  if(m)m.count++;
+
+ });
+
+ barList("dailyChart",daily);
+ barList("monthlyChart",monthly);
+}
+
+/* RIWAYAT DOWNLOAD */
+
+async function muatRiwayat(){
+
+ $("recentEvents").textContent="Memuat riwayat download...";
+
+ try{
+
+  const snap=await db.collection("downloadEvents")
+   .orderBy("clickedAt","desc")
+   .limit(200)
+   .get();
+
+  semuaEvents=snap.docs.map(doc=>({
+   id:doc.id,
+   ...doc.data()
   }));
 
-  $("reportTotal").textContent=fmt(semuaLaporan.length);
-  $("reportWaiting").textContent=fmt(
-   semuaLaporan.filter(x=>(x.status||"Menunggu")==="Menunggu").length
-  );
-  $("reportProcessing").textContent=fmt(
-   semuaLaporan.filter(x=>x.status==="Diproses").length
-  );
+  $("totalEvents").textContent=fmt(semuaEvents.length);
+
+  renderTimeCharts(semuaEvents);
+  renderRecentEvents();
+
+ }catch(e){
+
+  $("recentEvents").textContent=
+   "Gagal memuat riwayat: "+e.message+
+   " — pastikan Rules downloadEvents mengizinkan admin membaca koleksi ini.";
+
+  $("totalEvents").textContent="—";
+  $("dailyChart").textContent="Riwayat belum dapat dibaca.";
+  $("monthlyChart").textContent="Riwayat belum dapat dibaca.";
+
+ }
+}
+
+function renderRecentEvents(){
+
+ const area=$("recentEvents");
+ const filter=$("eventFilter").value;
+
+ area.innerHTML="";
+
+ const rows=semuaEvents
+  .filter(e=>filter==="all"||e.type===filter)
+  .slice(0,50);
+
+ if(!rows.length){
+  area.textContent="Belum ada riwayat untuk filter ini.";
+  return;
+ }
+
+ rows.forEach(e=>{
+
+  const div=document.createElement("div");
+  div.className="event";
+
+  const title=document.createElement("b");
+  title.textContent=e.name||e.itemId||"Konten tanpa nama";
+
+  const detail=document.createElement("div");
+  detail.textContent=
+   (e.type==="gcam"?"Download APK":
+   e.type==="config"?"Download Config XML":"Jenis tidak diketahui")+
+   " · "+eventDateLabel(e.clickedAt);
+
+  const uid=document.createElement("small");
+  uid.className="status";
+  uid.textContent="UID pengguna: "+(e.uid||"tidak tersedia");
+
+  div.append(title,detail,uid);
+  area.append(div);
+
+ });
+}
+
+/* TAHAP 10–11: MANAJEMEN LAPORAN */
+
+async function muatLaporan(){
+
+ const status=$("reportStatus");
+ status.textContent="Memuat laporan...";
+
+ try{
+
+  const snap=await db.collection("reports")
+   .orderBy("createdAt","desc")
+   .limit(300)
+   .get();
+
+  semuaLaporan=snap.docs.map(doc=>({
+   id:doc.id,
+   ...doc.data()
+  }));
+
+  hitungStatistikLaporan();
 
   status.textContent="Berhasil memuat laporan.";
   renderLaporan();
+
  }catch(e){
+
   status.textContent="Gagal memuat laporan: "+e.message;
+
  }
 }
 
+function hitungStatistikLaporan(){
+
+ const total=semuaLaporan.length;
+
+ const menunggu=semuaLaporan.filter(
+  r=>(r.status||"Menunggu")==="Menunggu"
+ ).length;
+
+ const diproses=semuaLaporan.filter(
+  r=>r.status==="Diproses"
+ ).length;
+
+ const selesai=semuaLaporan.filter(
+  r=>r.status==="Selesai"
+ ).length;
+
+ $("reportTotal").textContent=fmt(total);
+ $("reportWaiting").textContent=fmt(menunggu);
+ $("reportProcessing").textContent=fmt(diproses);
+ $("reportDone").textContent=fmt(selesai);
+}
+
 function renderLaporan(){
+
  const area=$("reportList");
  const kategori=$("reportCategoryFilter").value;
  const status=$("reportStatusFilter").value;
+ const pencarian=$("reportSearch").value.trim().toLowerCase();
+
  area.innerHTML="";
 
- const data=semuaLaporan.filter(r=>
-  (kategori==="all"||r.category===kategori)&&
-  (status==="all"||(r.status||"Menunggu")===status)
- );
+ const data=semuaLaporan.filter(r=>{
+
+  const cocokKategori=
+   kategori==="all"||r.category===kategori;
+
+  const cocokStatus=
+   status==="all"||(r.status||"Menunggu")===status;
+
+  const teks=[
+   r.device||"",
+   r.category||"",
+   r.message||"",
+   r.uid||""
+  ].join(" ").toLowerCase();
+
+  const cocokPencarian=
+   !pencarian||teks.includes(pencarian);
+
+  return cocokKategori&&cocokStatus&&cocokPencarian;
+
+ });
 
  if(!data.length){
-  area.textContent="Belum ada laporan.";
+
+  area.innerHTML=
+   '<div class="report-empty">Tidak ada laporan yang cocok.</div>';
+
   return;
  }
 
  data.forEach(r=>{
+
   const card=document.createElement("div");
   card.className="report-card";
 
@@ -311,16 +816,52 @@ function renderLaporan(){
   pesan.textContent=r.message||"-";
   card.append(pesan);
 
-  const status=document.createElement("p");
-  status.textContent="Status: "+(r.status||"Menunggu");
-  card.append(status);
+  const statusText=document.createElement("p");
+  statusText.textContent="Status: "+(r.status||"Menunggu");
+  card.append(statusText);
+
+  /* DETAIL LAPORAN */
+
+  const detail=document.createElement("details");
+
+  const ringkasan=document.createElement("summary");
+  ringkasan.textContent="Lihat detail laporan";
+
+  const isiDetail=document.createElement("div");
+  isiDetail.className="report-meta";
+
+  const uid=document.createElement("p");
+  uid.textContent="UID pengguna: "+(r.uid||"-");
+
+  const tanggal=document.createElement("p");
+  const waktu=timestampDate(r.createdAt);
+
+  tanggal.textContent="Tanggal: "+
+   (waktu?waktu.toLocaleString("id-ID"):"Tidak tersedia");
+
+  const kategoriDetail=document.createElement("p");
+  kategoriDetail.textContent="Kategori: "+(r.category||"-");
+
+  isiDetail.append(uid,tanggal,kategoriDetail);
+  detail.append(ringkasan,isiDetail);
+  card.append(detail);
+
+  /* TOMBOL STATUS DAN HAPUS */
+
+  const actions=document.createElement("div");
+  actions.className="report-actions";
 
   const pilih=document.createElement("select");
+
   ["Menunggu","Diproses","Selesai"].forEach(s=>{
-   const o=document.createElement("option");
-   o.value=s;o.textContent=s;
-   pilih.append(o);
+
+   const option=document.createElement("option");
+   option.value=s;
+   option.textContent=s;
+   pilih.append(option);
+
   });
+
   pilih.value=r.status||"Menunggu";
 
   const simpan=document.createElement("button");
@@ -332,68 +873,307 @@ function renderLaporan(){
   hapus.className="danger";
   hapus.onclick=()=>hapusLaporan(r.id);
 
-  card.append(pilih,simpan,hapus);
+  actions.append(pilih,simpan,hapus);
+  card.append(actions);
+
   area.append(card);
+
  });
 }
 
 async function ubahStatusLaporan(id,status){
+
  try{
+
   await db.collection("reports").doc(id).update({
    status:status,
    updatedAt:firebase.firestore.FieldValue.serverTimestamp()
   });
+
   await muatLaporan();
+
   alert("Status laporan berhasil diperbarui.");
+
  }catch(e){
+
   alert("Gagal memperbarui status: "+e.message);
+
  }
 }
 
 async function hapusLaporan(id){
+
  if(!confirm("Yakin ingin menghapus laporan ini?"))return;
+
  try{
+
   await db.collection("reports").doc(id).delete();
+
   await muatLaporan();
+
   alert("Laporan berhasil dihapus.");
+
  }catch(e){
+
   alert("Gagal menghapus laporan: "+e.message);
+
  }
 }
-async function muatData(){
- const area=$("daftarData"),jenis=$("jenis").value;area.textContent="Memuat data...";
+
+/* SIMPAN DATA GCAM DAN CONFIG */
+
+async function simpanData(){
+
+ const jenis=$("jenis").value;
+ const nama=$("nama").value.trim();
+ const versi=$("versi").value.trim();
+ const developer=$("developer").value.trim();
+ const deskripsi=$("deskripsi").value.trim();
+ const link=$("link").value.trim();
+ const pesan=$("pesan");
+
+ if(!nama||!link){
+  pesan.textContent="Nama dan link download wajib diisi.";
+  return;
+ }
+
  try{
-  const hasil=await db.collection(jenis).get();area.innerHTML="";
-  if(hasil.empty){area.textContent="Belum ada data.";return;}
+
+  const u=new URL(link);
+
+  if(!["http:","https:"].includes(u.protocol))throw 0;
+
+ }catch(e){
+
+  pesan.textContent="Link harus berupa URL http:// atau https:// yang valid.";
+  return;
+
+ }
+
+ const data={nama,deskripsi};
+
+ if(jenis==="gcam"){
+
+  data.versi=versi;
+  data.developer=developer;
+  data.link_apk=link;
+  data.fitur=$("fitur").value.trim();
+  data.merek_hp=splitCsv($("merekHp").value);
+  data.kompatibel_hp=splitCsv($("modelHp").value);
+  data.terbaru=$("terbaru").checked;
+  data.riwayat_update=parseHistory($("riwayat").value);
+
+ }else{
+
+  data.perangkat=developer;
+  data.versi_gcam=versi;
+  data.link_xml=link;
+
+ }
+
+ pesan.textContent="Sedang menyimpan...";
+
+ try{
+
+  if(sedangEdit&&koleksiEdit===jenis){
+
+   await db.collection(jenis).doc(sedangEdit).update(data);
+
+  }else{
+
+   data.createdAt=firebase.firestore.FieldValue.serverTimestamp();
+
+   await db.collection(jenis).add(data);
+
+  }
+
+  pesan.textContent="Berhasil! Data sudah tersimpan.";
+
+  batalEdit();
+
+  await muatData();
+  await muatSemuaAnalitik();
+
+ }catch(e){
+
+  pesan.textContent="Gagal menyimpan: "+e.message;
+
+ }
+}
+
+/* DAFTAR DATA */
+
+async function muatData(){
+
+ const area=$("daftarData");
+ const jenis=$("jenis").value;
+
+ area.textContent="Memuat data...";
+
+ try{
+
+  const hasil=await db.collection(jenis).get();
+
+  area.innerHTML="";
+
+  if(hasil.empty){
+   area.textContent="Belum ada data.";
+   return;
+  }
+
   hasil.forEach(doc=>{
-   const d=doc.data(),item=document.createElement("div");item.className="item";
-   const title=document.createElement("strong");title.textContent=d.nama||d.Nama||"-";item.append(title);
-   const info=document.createElement("p");info.textContent="Versi: "+(d.versi||d.versi_gcam||"-")+" · Developer/Perangkat: "+(d.developer||d.perangkat||"-");item.append(info);
-   const desc=document.createElement("p");desc.textContent="Deskripsi: "+(d.deskripsi||"-");item.append(desc);
-   if(jenis==="gcam"){const c=document.createElement("p");c.textContent="Merek: "+(Array.isArray(d.merek_hp)?d.merek_hp.join(", "):"-")+" · HP: "+(Array.isArray(d.kompatibel_hp)?d.kompatibel_hp.join(", "):"-");item.append(c);const l=document.createElement("p");l.textContent=d.terbaru?"VERSI TERBARU":"Bukan versi terbaru";item.append(l);const h=document.createElement("p");h.textContent="Riwayat update: "+historyText(d.riwayat_update);item.append(h);}
-   const edit=document.createElement("button");edit.textContent="Edit";edit.onclick=()=>editData(doc.id,jenis,d);
-   const del=document.createElement("button");del.textContent="Hapus";del.className="danger";del.onclick=()=>hapusData(doc.id,jenis);item.append(edit,del);area.append(item);
+
+   const d=doc.data();
+   const item=document.createElement("div");
+   item.className="item";
+
+   const title=document.createElement("strong");
+   title.textContent=d.nama||d.Nama||"-";
+   item.append(title);
+
+   const info=document.createElement("p");
+
+   info.textContent=
+    "Versi: "+(d.versi||d.versi_gcam||"-")+
+    " · Developer/Perangkat: "+(d.developer||d.perangkat||"-");
+
+   item.append(info);
+
+   const desc=document.createElement("p");
+   desc.textContent="Deskripsi: "+(d.deskripsi||"-");
+   item.append(desc);
+
+   if(jenis==="gcam"){
+
+    const c=document.createElement("p");
+
+    c.textContent=
+     "Merek: "+
+     (Array.isArray(d.merek_hp)?d.merek_hp.join(", "):"-")+
+     " · HP: "+
+     (Array.isArray(d.kompatibel_hp)?d.kompatibel_hp.join(", "):"-");
+
+    item.append(c);
+
+    const l=document.createElement("p");
+    l.textContent=d.terbaru?"VERSI TERBARU":"Bukan versi terbaru";
+    item.append(l);
+
+    const h=document.createElement("p");
+    h.textContent="Riwayat update: "+historyText(d.riwayat_update);
+    item.append(h);
+
+   }
+
+   const edit=document.createElement("button");
+   edit.textContent="Edit";
+   edit.onclick=()=>editData(doc.id,jenis,d);
+
+   const del=document.createElement("button");
+   del.textContent="Hapus";
+   del.className="danger";
+   del.onclick=()=>hapusData(doc.id,jenis);
+
+   item.append(edit,del);
+   area.append(item);
+
   });
- }catch(e){area.textContent="Gagal memuat: "+e.message;}
+
+ }catch(e){
+
+  area.textContent="Gagal memuat: "+e.message;
+
+ }
 }
+
+/* EDIT DATA */
+
 function editData(id,jenis,d){
- sedangEdit=id;koleksiEdit=jenis;$("jenis").value=jenis;ubahForm();
- $("nama").value=d.nama||d.Nama||"";$("versi").value=jenis==="gcam"?(d.versi||""):(d.versi_gcam||d.versi||"");
- $("developer").value=jenis==="gcam"?(d.developer||""):(d.perangkat||"");$("deskripsi").value=d.deskripsi||"";
- $("link").value=jenis==="gcam"?(d.link_apk||""):(d.link_xml||"");$("fitur").value=d.fitur||"";
- $("merekHp").value=Array.isArray(d.merek_hp)?d.merek_hp.join(", "):"";$("modelHp").value=Array.isArray(d.kompatibel_hp)?d.kompatibel_hp.join(", "):"";
- $("terbaru").checked=d.terbaru===true;$("riwayat").value=historyText(d.riwayat_update);
- $("pesan").textContent="Mode edit: "+(d.nama||"data");window.scrollTo({top:0,behavior:"smooth"});
+
+ sedangEdit=id;
+ koleksiEdit=jenis;
+
+ $("jenis").value=jenis;
+ ubahForm();
+
+ $("nama").value=d.nama||d.Nama||"";
+
+ $("versi").value=
+  jenis==="gcam"
+  ?(d.versi||"")
+  :(d.versi_gcam||d.versi||"");
+
+ $("developer").value=
+  jenis==="gcam"
+  ?(d.developer||"")
+  :(d.perangkat||"");
+
+ $("deskripsi").value=d.deskripsi||"";
+
+ $("link").value=
+  jenis==="gcam"
+  ?(d.link_apk||"")
+  :(d.link_xml||"");
+
+ $("fitur").value=d.fitur||"";
+
+ $("merekHp").value=
+  Array.isArray(d.merek_hp)?d.merek_hp.join(", "):"";
+
+ $("modelHp").value=
+  Array.isArray(d.kompatibel_hp)?d.kompatibel_hp.join(", "):"";
+
+ $("terbaru").checked=d.terbaru===true;
+
+ $("riwayat").value=historyText(d.riwayat_update);
+
+ $("pesan").textContent="Mode edit: "+(d.nama||"data");
+
+ window.scrollTo({top:0,behavior:"smooth"});
+
 }
+
+/* HAPUS DATA */
+
 async function hapusData(id,jenis){
+
  if(!confirm("Yakin ingin menghapus data ini?"))return;
- try{await db.collection(jenis).doc(id).delete();$("pesan").textContent="Data berhasil dihapus.";await muatData();await muatSemuaAnalitik();}
- catch(e){alert("Gagal menghapus: "+e.message);}
+
+ try{
+
+  await db.collection(jenis).doc(id).delete();
+
+  $("pesan").textContent="Data berhasil dihapus.";
+
+  await muatData();
+  await muatSemuaAnalitik();
+
+ }catch(e){
+
+  alert("Gagal menghapus: "+e.message);
+
+ }
 }
+
+/* BATAL EDIT */
+
 function batalEdit(){
- sedangEdit=null;koleksiEdit=null;
- ["nama","versi","developer","deskripsi","link","fitur","merekHp","modelHp","riwayat"].forEach(id=>$(id).value="");
- $("terbaru").checked=false;$("pesan").textContent="";
+
+ sedangEdit=null;
+ koleksiEdit=null;
+
+ [
+  "nama","versi","developer","deskripsi","link",
+  "fitur","merekHp","modelHp","riwayat"
+ ].forEach(id=>$(id).value="");
+
+ $("terbaru").checked=false;
+ $("pesan").textContent="";
+
 }
+
 ubahForm();
-</script></body></html>
+
+</script>
+</body>
+</html>
