@@ -273,12 +273,16 @@ function renderDetailPerangkat(){
   return;
  }
 
- const hp=semuaPerangkat.find(d=>{
+const hp=semuaPerangkat.find(d=>{
   const modelMatch=norm(d.model)===device.modelN;
   const brandMatch=!device.brandN ||
     norm(d.brand)===device.brandN;
-  return modelMatch&&brandMatch;
- });
+
+  const statusMatch=!device.compatibility ||
+    (d.compatibility||"Belum diuji")===device.compatibility;
+
+  return modelMatch&&brandMatch&&statusMatch;
+});
 
  if(!hp){
   area.appendChild(el(
